@@ -21,6 +21,7 @@ const STATUSES: ProjectStatus[] = ['draft', 'in_review', 'approved', 'completed'
 interface Props {
   project: Project
   profiles: CompanyProfile[]
+  locked: boolean
   onChange: (patch: Partial<Project>) => void
 }
 
@@ -38,7 +39,7 @@ function CompanyOption({ profile }: { profile: CompanyProfile }) {
   )
 }
 
-export default function ProjectHeader({ project, profiles, onChange }: Props) {
+export default function ProjectHeader({ project, profiles, locked, onChange }: Props) {
   const { t } = useTranslation()
 
   return (
@@ -50,6 +51,7 @@ export default function ProjectHeader({ project, profiles, onChange }: Props) {
               label={t('project.title')}
               value={project.title}
               onChange={(e) => onChange({ title: e.target.value })}
+              disabled={locked}
               fullWidth
               required
             />
@@ -59,6 +61,7 @@ export default function ProjectHeader({ project, profiles, onChange }: Props) {
               label={t('project.protocolNumber')}
               value={project.protocolNumber}
               onChange={(e) => onChange({ protocolNumber: e.target.value })}
+              disabled={locked}
               fullWidth
             />
           </Grid>
@@ -95,6 +98,7 @@ export default function ProjectHeader({ project, profiles, onChange }: Props) {
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
             <Autocomplete
+              disabled={locked}
               options={profiles}
               getOptionLabel={(p) => p.name}
               value={project.realizator}
@@ -112,6 +116,7 @@ export default function ProjectHeader({ project, profiles, onChange }: Props) {
           </Grid>
           <Grid item xs={12} md={6}>
             <Autocomplete
+              disabled={locked}
               options={profiles}
               getOptionLabel={(p) => p.name}
               value={project.ziadatel}

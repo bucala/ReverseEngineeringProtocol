@@ -34,6 +34,8 @@ import ExportDialog from '@/components/project/ExportDialog'
 import TemplateDialog from '@/components/project/TemplateDialog'
 import SignatureDialog from '@/components/project/SignatureDialog'
 import HistoryDialog from '@/components/project/HistoryDialog'
+import ConfirmDialog from '@/components/common/ConfirmDialog'
+import { isLocked, isSigned } from '@/store/signatures'
 import { useSaveStatus } from '@/storage/saveQueue'
 import { printProtocol } from '@/print/printDocument'
 import { buildSchedule, getPhaseHours, isPastDeadline } from '@/utils/estimation'
@@ -102,7 +104,7 @@ export default function ProjectEditor() {
 function Editor({ project }: { project: Project }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { updateProject, saveRevision } = useProjectStore()
+  const { updateProject, saveRevision, clearSignatures } = useProjectStore()
   const { profiles } = useCompanyStore()
   const { language } = useAppStore()
   const saveStatus = useSaveStatus((s) => s.status)
@@ -112,15 +114,20 @@ function Editor({ project }: { project: Project }) {
   const [templateOpen, setTemplateOpen] = useState(false)
   const [signatureOpen, setSignatureOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [unlockOpen, setUnlockOpen] = useState(false)
   const [popupBlocked, setPopupBlocked] = useState(false)
+
+  const locked = isLocked(project)
 
   const handleUpdate = (patch: Partial<Project>) => updateProject(project.id, patch)
 
   const validationIssues = getValidationIssues(project, t)
   const canFinish = validationIssues.length === 0
 
+  const readOnly = locked && activeStep !== 0 && activeStep !== STEPS.length - 1
+
   const stepContent = [
-    <ProjectHeader key="header" project={project} profiles={profiles} onChange={handleUpdate} />,
+    <ProjectHeader key="header" project={project} profiles={profiles} locked={locked} onChange={handleUpdate} />,
     <ObjectSpecModule key="object" value={project.objectSpecs} onChange={(v) => handleUpdate({ objectSpecs: v })} />,
     <MeshAssessmentModule key="mesh" value={project.meshAssessment} onChange={(v) => handleUpdate({ meshAssessment: v })} />,
     <RECadModule key="recad" value={project.reCadPostprocessing} onChange={(v) => handleUpdate({ reCadPostprocessing: v })} />,
@@ -167,6 +174,7 @@ function Editor({ project }: { project: Project }) {
             variant="outlined"
             startIcon={<BookmarkIcon />}
             onClick={() => setTemplateOpen(true)}
+            disabled={locked}
           >
             {t('template.manage')}
           </Button>
@@ -228,7 +236,24 @@ function Editor({ project }: { project: Project }) {
       )}
 
       {/* Step content */}
-      <Box sx={{ mb: 4 }}>
+      {isSigned(project) && (
+        <Alert
+          severity={project.modifiedAfterSigning ? 'warning' : 'success'}
+          sx={{ mb: 2 }}
+          action={<Button color="inherit" size="small" onClick={() => setUnlockOpen(true)}>{t('signature.unlock')}</Button>}
+        >
+          {t(
+            project.modifiedAfterSigning ? 'signature.stateModified'
+              : locked ? 'signature.stateLocked'
+              : project.advancedFeatures.compliance.invalidateSignaturesOnChange ? 'signature.stateInvalidates'
+              : 'signature.stateSigned',
+            { version: project.signedVersion ?? project.version }
+          )}
+        </Alert>
+      )}
+
+      {/* Step content. The header and the last step stay usable when locked and disable their own fields. */}
+      <Box sx={{ mb: 4, ...(readOnly && { opacity: 0.65 }) }} {...(readOnly && { inert: '' })}>
         {stepContent[activeStep]}
       </Box>
 
@@ -276,13 +301,17 @@ function Editor({ project }: { project: Project }) {
 
       <HistoryDialog open={historyOpen} project={project} onClose={() => setHistoryOpen(false)} />
 
-      <SignatureDialog
-        open={signatureOpen}
-        onClose={() => setSignatureOpen(false)}
-        onSave={(realizatorSig, ziadatelSig, signedAt) => {
-          handleUpdate({ realizatorSignature: realizatorSig, ziadatelSignature: ziadatelSig, signedAt })
-          saveRevision(project.id, 'signed')
+      <SignatureDialog open={signatureOpen} project={project} onClose={() => setSignatureOpen(false)} />
+
+      <ConfirmDialog
+        open={unlockOpen}
+        title={t('signature.unlock')}
+        message={t('signature.unlockConfirm')}
+        onConfirm={() => {
+          clearSignatures(project.id)
+          setUnlockOpen(false)
         }}
+        onCancel={() => setUnlockOpen(false)}
       />
     </Box>
   )

@@ -54,7 +54,11 @@ export function normalizeProject(project: Project): Project {
     auditLog: [{ id: uuidv4(), at: createdAt, action: 'imported', details: '' }],
     revisions: [{ version, savedAt: project.updatedAt ?? createdAt, summary: 'imported' }],
   }
-  return { ...withDefaults(defaults, rest), objectSpecs: specs.map(normalizeObjectSpec) }
+  const result = { ...withDefaults(defaults, rest), objectSpecs: specs.map(normalizeObjectSpec) }
+  // Older versions stored one date for both signatures.
+  if (result.realizatorSignature) result.realizatorSignedAt ??= result.signedAt
+  if (result.ziadatelSignature) result.ziadatelSignedAt ??= result.signedAt
+  return result
 }
 
 export function normalizeTemplate(t: ProjectTemplate): ProjectTemplate {

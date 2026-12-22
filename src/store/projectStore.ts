@@ -5,10 +5,16 @@ import type { AuditEntry, Project, ProjectSnapshot } from '@/types'
 import { projectStorage } from '@/storage/projectStorage'
 import { createDefaultProject } from './defaults'
 import { normalizeProject } from './normalize'
+import { guardSignedPatch, isSigned, NO_SIGNATURES } from './signatures'
 import { useCompanyStore } from './companyStore'
 
 interface ImportOptions {
   asCopy?: boolean
+}
+
+export interface NewSignature {
+  image: string
+  name: string
 }
 
 interface ProjectState {
@@ -18,10 +24,14 @@ interface ProjectState {
   getProjectById: (id: string) => Project | undefined
 
   createProject: () => Project
-  /** Continuous autosave of edits. Does not create a version. */
+  /** Continuous autosave of edits. Does not create a version. Respects the lock of signed projects. */
   updateProject: (id: string, patch: Partial<Project>) => void
   /** Records a restorable version. Returns false when nothing changed since the last one. */
   saveRevision: (id: string, summary: string) => boolean
+  /** Adds signatures of the parties that signed now; an existing signature is never replaced. */
+  signProject: (id: string, signatures: { realizator: NewSignature | null; ziadatel: NewSignature | null }) => void
+  /** Removes both signatures so the document can be edited; the signed version stays in history. */
+  clearSignatures: (id: string) => void
   restoreRevision: (id: string, version: number) => void
   deleteProject: (id: string) => void
   duplicateProject: (id: string) => Project | null
@@ -77,9 +87,7 @@ function copyProject(project: Project, protocolNumber: string, action: string): 
     createdAt: now,
     updatedAt: now,
     // A signature belongs to the original document only.
-    realizatorSignature: null,
-    ziadatelSignature: null,
-    signedAt: null,
+    ...NO_SIGNATURES,
     version: 1,
     auditLog: [{ id: uuidv4(), at: now, action, details: project.protocolNumber }],
     revisions: [{ version: 1, savedAt: now, summary: 'created' }],
@@ -109,11 +117,57 @@ export const useProjectStore = create<ProjectState>()(
 
         updateProject: (id, patch) => {
           const now = new Date().toISOString()
+          mutate(id, (p) => {
+            const guarded = guardSignedPatch(p, patch)
+            if (Object.keys(guarded.patch).length === 0) return p
+            const log = auditEdit(p.auditLog, Object.keys(patch), now)
+            return {
+              ...p,
+              ...guarded.patch,
+              updatedAt: now,
+              auditLog: guarded.invalidated ? addAudit(log, 'signaturesInvalidated', '', now) : log,
+            }
+          })
+        },
+
+        signProject: (id, { realizator, ziadatel }) => {
+          const project = get().getProjectById(id)
+          if (!project) return
+          const now = new Date().toISOString()
+          const patch: Partial<Project> = {}
+          const signers: string[] = []
+          if (realizator && !project.realizatorSignature) {
+            Object.assign(patch, { realizatorSignature: realizator.image, realizatorSignerName: realizator.name, realizatorSignedAt: now })
+            signers.push(realizator.name || project.realizator?.name || '–')
+          }
+          if (ziadatel && !project.ziadatelSignature) {
+            Object.assign(patch, { ziadatelSignature: ziadatel.image, ziadatelSignerName: ziadatel.name, ziadatelSignedAt: now })
+            signers.push(ziadatel.name || project.ziadatel?.name || '–')
+          }
+          if (signers.length === 0) return
+
+          // The second party signs the same version as the first one.
+          const sameVersion = isSigned(project) && !project.modifiedAfterSigning && project.signedVersion === project.version
+          const version = sameVersion ? project.version : project.version + 1
+          mutate(id, (p) => {
+            const signed: Project = { ...p, ...patch, version, signedVersion: p.signedVersion ?? version, updatedAt: now }
+            const revision = { version, savedAt: now, summary: 'signed', snapshot: toSnapshot(signed) }
+            return {
+              ...signed,
+              auditLog: addAudit(p.auditLog, 'signed', signers.join(', '), now),
+              revisions: [...p.revisions.filter((r) => r.version !== version), revision].slice(-MAX_REVISIONS),
+            }
+          })
+        },
+
+        clearSignatures: (id) => {
+          get().saveRevision(id, 'beforeUnlock')
+          const now = new Date().toISOString()
           mutate(id, (p) => ({
             ...p,
-            ...patch,
+            ...NO_SIGNATURES,
             updatedAt: now,
-            auditLog: auditEdit(p.auditLog, Object.keys(patch), now),
+            auditLog: addAudit(p.auditLog, 'signaturesRemoved', '', now),
           }))
         },
 

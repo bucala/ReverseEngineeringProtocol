@@ -371,12 +371,22 @@
     "saved": "Šablóna uložená"
   },
   "signature": {
-    "title": "Elektronický podpis",
+    "title": "Podpis protokolu",
     "realizator": "Podpis realizátora",
     "ziadatel": "Podpis žiadateľa",
     "clear": "Vymazať",
     "save": "Uložiť podpisy",
-    "sign": "Podpísať protokol"
+    "sign": "Podpísať protokol",
+    "signerName": "Meno podpisujúceho",
+    "signedBy": "{{name}}, {{date}}",
+    "willLock": "Po podpise sa obsah protokolu uzamkne. Druhá strana môže podpísať aj neskôr. Ide o obrázok podpisu, nie o kvalifikovaný elektronický podpis (KEP).",
+    "graphicOnly": "Ide o obrázok podpisu, nie o kvalifikovaný elektronický podpis (KEP).",
+    "unlock": "Zrušiť podpisy",
+    "unlockConfirm": "Podpisy oboch strán sa odstránia a protokol sa bude dať upraviť. Podpísaná verzia ostane v histórii.",
+    "stateLocked": "Podpísaná verzia {{version}} – obsah je uzamknutý.",
+    "stateInvalidates": "Podpísaná verzia {{version}}. Zmena obsahu podpisy zruší.",
+    "stateSigned": "Podpísaná verzia {{version}}.",
+    "stateModified": "Obsah sa po podpise zmenil. Podpisy patria k verzii {{version}}; upozornenie sa vytlačí aj v PDF."
   },
   "gantt": {
     "title": "Časová os projektu",
@@ -463,7 +473,8 @@
       "internal": "interné",
       "confidential": "dôverné",
       "nda": "NDA"
-    }
+    },
+    "invalidateSignaturesOnChange": "Zrušiť podpisy pri zmene obsahu"
   },
   "storage": {
     "status": {
@@ -493,7 +504,8 @@
       "beforeRestore": "Stav pred obnovením",
       "beforeTemplate": "Stav pred použitím šablóny",
       "completed": "Projekt dokončený",
-      "signed": "Podpísaný protokol"
+      "signed": "Podpísaný protokol",
+      "beforeUnlock": "Stav pred zrušením podpisov"
     },
     "actions": {
       "created": "Projekt vytvorený",
@@ -502,7 +514,10 @@
       "restored": "Obnovená verzia",
       "imported": "Import",
       "imported_copy": "Import ako kópia",
-      "duplicated": "Kópia projektu"
+      "duplicated": "Kópia projektu",
+      "signed": "Podpis",
+      "signaturesRemoved": "Podpisy zrušené",
+      "signaturesInvalidated": "Podpisy zrušené zmenou obsahu"
     },
     "fields": {
       "title": "názov",

@@ -43,10 +43,11 @@ export function CompanyBlock({ company, t, alignRight }: { company: CompanyProfi
   )
 }
 
-export function SignatureBlock({ title, company, signature, signedAt, t }: {
+export function SignatureBlock({ title, company, signature, signerName, signedAt, t }: {
   title: string
   company: CompanyProfile | null
   signature: string | null
+  signerName: string
   signedAt: string
   t: T
 }) {
@@ -54,6 +55,7 @@ export function SignatureBlock({ title, company, signature, signedAt, t }: {
     <div className="sig-block">
       <div className="sig-title">{title}</div>
       {company?.name && <div style={{ fontSize: '9pt', color: '#546E7A' }}>{company.name}</div>}
+      {signature && signerName && <div style={{ fontSize: '9pt' }}>{signerName}</div>}
       {signature && <img src={signature} style={{ maxWidth: 200, maxHeight: 80, display: 'block', marginTop: 8 }} alt="signature" />}
       <div className="sig-line">{t('date')}: {signature && signedAt ? signedAt : '_______________________'}</div>
       <div className="sig-line" style={{ marginTop: 8 }}>{t('stamp')}:</div>

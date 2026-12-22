@@ -381,7 +381,16 @@ export interface Project {
   internalNotes: string
   realizatorSignature: string | null   // base64 PNG
   ziadatelSignature: string | null     // base64 PNG
+  realizatorSignedAt: string | null
+  ziadatelSignedAt: string | null
+  realizatorSignerName: string
+  ziadatelSignerName: string
+  /** @deprecated one date for both parties, kept to read old projects */
   signedAt: string | null
+  /** Version of the document the signatures belong to */
+  signedVersion: number | null
+  /** Content was changed while the signatures were kept (lock and invalidation both off) */
+  modifiedAfterSigning: boolean
   startDate: string | null
   daysOff: string[]   // ISO dates skipped in the schedule (holidays, vacation)
   version: number
