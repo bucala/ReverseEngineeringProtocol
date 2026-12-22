@@ -208,7 +208,12 @@ export interface ProjectRevision {
   version: number
   savedAt: string
   summary: string
+  /** Missing on versions recorded before snapshots existed. */
+  snapshot?: ProjectSnapshot
 }
+
+/** Project content at a point in time, without its own history. */
+export type ProjectSnapshot = Omit<Project, 'revisions' | 'auditLog'>
 
 
 export type WorkflowStage =
@@ -416,6 +421,16 @@ export interface ReprojFilePayload {
   exportedAt: string
   project: Project
   companyProfiles: CompanyProfile[]
+}
+
+export interface BackupPayload {
+  type: 'reveng-backup'
+  version: string
+  exportedAt: string
+  projects: Project[]
+  companyProfiles: CompanyProfile[]
+  defaultRealizatorId: string | null
+  templates: ProjectTemplate[]
 }
 
 export interface CompanyExportPayload {

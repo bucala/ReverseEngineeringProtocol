@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
+import { createKvStorage } from '@/storage/kvStorage'
 import type { CompanyProfile } from '@/types'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -17,6 +18,8 @@ interface CompanyState {
   deleteProfile: (id: string) => void
   setDefaultRealizator: (id: string | null) => void
   importProfiles: (profiles: CompanyProfile[], merge?: boolean) => void
+  /** Adds only companies that are not present yet (by id, or by name + IČO). */
+  addMissingProfiles: (profiles: CompanyProfile[]) => number
 }
 
 const emptyProfile = (): Omit<CompanyProfile, 'id'> => ({
@@ -33,6 +36,10 @@ const emptyProfile = (): Omit<CompanyProfile, 'id'> => ({
   contactPerson: '',
   logoBase64: null,
 })
+
+function isSameProfile(a: CompanyProfile, b: CompanyProfile): boolean {
+  return (Object.keys(a) as (keyof CompanyProfile)[]).every((k) => a[k] === b[k])
+}
 
 export const useCompanyStore = create<CompanyState>()(
   persist(
@@ -71,21 +78,40 @@ export const useCompanyStore = create<CompanyState>()(
 
       importProfiles: (incoming, merge = true) => {
         if (!merge) {
-          set({ profiles: incoming })
+          set((s) => ({
+            profiles: incoming,
+            defaultRealizatorId: incoming.some((p) => p.id === s.defaultRealizatorId) ? s.defaultRealizatorId : null,
+          }))
           return
         }
         set((s) => {
-          const existingIds = new Set(s.profiles.map((p) => p.id))
-          const newProfiles = incoming.map((p) =>
-            existingIds.has(p.id) ? { ...p, id: uuidv4() } : p
-          )
-          return { profiles: [...s.profiles, ...newProfiles] }
+          const byId = new Map(s.profiles.map((p) => [p.id, p]))
+          const added = incoming.flatMap((p) => {
+            const existing = byId.get(p.id)
+            if (!existing) return [p]
+            // Re-importing the same file must not create duplicates.
+            return isSameProfile(existing, p) ? [] : [{ ...p, id: uuidv4() }]
+          })
+          return { profiles: [...s.profiles, ...added] }
         })
+      },
+
+      addMissingProfiles: (incoming) => {
+        const known = get().profiles
+        const added = incoming.filter(
+          (p, i) =>
+            !known.some((k) => k.id === p.id || (k.name === p.name && k.ico === p.ico)) &&
+            incoming.findIndex((x) => x.id === p.id) === i
+        )
+        if (added.length) set({ profiles: [...known, ...added] })
+        return added.length
       },
     }),
     {
       name: 'reveng_companies',
-      storage: createJSONStorage(() => localStorage),
+      storage: createKvStorage(),
+      skipHydration: true,
+      partialize: (s) => ({ profiles: s.profiles, defaultRealizatorId: s.defaultRealizatorId }) as CompanyState,
     }
   )
 )

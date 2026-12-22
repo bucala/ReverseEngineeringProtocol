@@ -17,7 +17,7 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { useTranslation } from 'react-i18next'
 import type { CompanyProfile } from '@/types'
-import { readFileAsDataURL } from '@/utils/fileFormat'
+import { compressImage } from '@/utils/image'
 
 interface Props {
   open: boolean
@@ -58,7 +58,7 @@ export default function CompanyProfileDialog({ open, profile, onClose, onSave }:
     const file = e.target.files?.[0]
     if (!file) return
     try {
-      const dataUrl = await readFileAsDataURL(file)
+      const dataUrl = await compressImage(file, { maxSize: 600, type: 'image/png' })
       set('logoBase64', dataUrl)
     } catch {
       /* ignore */

@@ -60,7 +60,7 @@
       "archived": "Archiviert"
     },
     "newProject": "Neues Projekt",
-    "saveProject": "Projekt speichern",
+    "saveProject": "Version speichern",
     "exportProject": "Projekt exportieren (.reproj)",
     "importProject": "Projekt importieren (.reproj)",
     "deleteProject": "Projekt löschen",
@@ -113,11 +113,12 @@
     "addObject": "Objekt / Bauteil / Baugruppe hinzufügen",
     "objectIndex": "Objekt {{n}}",
     "model3D": "3D-Modell",
-    "uploadModel": "3D-Modell hochladen (STL / OBJ)",
+    "uploadModel": "3D-Modell hochladen (STL / OBJ, max. 50 MB)",
     "removeModel": "3D-Modell entfernen",
-    "modelTooBig": "Datei ist zu groß (max 15 MB)",
-    "imageTooBig": "Bild ist zu groß (max. 8 MB).",
-    "imageLimitReached": "Bildlimit für dieses Objekt erreicht."
+    "modelTooBig": "Datei ist zu groß (max. 50 MB)",
+    "imageTooBig": "Bild ist zu groß (max. 40 MB).",
+    "imageLimitReached": "Bildlimit für dieses Objekt erreicht.",
+    "imageUnreadable": "Bild {{name}} kann nicht geöffnet werden. Verwenden Sie JPG, PNG oder WebP."
   },
   "rePurpose": {
     "title": "Zweck des Reverse Engineerings",
@@ -324,7 +325,6 @@
     "passwordMismatch": "Passwörter stimmen nicht überein",
     "passwordTooShort": "Passwort muss mindestens 8 Zeichen lang sein",
     "decryptPassword": "Entschlüsselungspasswort",
-    "incorrectPassword": "Falsches Passwort oder beschädigte Datei",
     "encryptionInfo": "Die Datei wird mit AES-256-GCM verschlüsselt"
   },
   "settings": {
@@ -450,5 +450,81 @@
       "confidential": "vertraulich",
       "nda": "NDA"
     }
+  },
+  "storage": {
+    "status": {
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "error": "Nicht gespeichert"
+    },
+    "quota": "Änderungen wurden nicht gespeichert: Der Browserspeicher ist voll. Entfernen Sie nicht benötigte Projekte oder 3D-Modelle und versuchen Sie es erneut.",
+    "saveFailed": "Änderungen konnten nicht gespeichert werden. Lassen Sie die App geöffnet und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "reload": "Neu laden",
+    "loadFailedTitle": "Gespeicherte Daten konnten nicht geladen werden",
+    "loadFailedText": "Ihre Daten wurden nicht verändert. Schließen Sie andere Tabs mit der App und laden Sie die Seite neu. Der private Modus mancher Browser unterstützt keine Speicherung.",
+    "screenFailed": "Diese Ansicht konnte nicht angezeigt werden. Ihre Daten sind weiterhin gespeichert."
+  },
+  "history": {
+    "title": "Verlauf",
+    "versions": "Versionen",
+    "log": "Änderungsprotokoll",
+    "hint": "Änderungen werden laufend gespeichert. Mit „Version speichern“ erstellen Sie einen wiederherstellbaren Stand.",
+    "restore": "Wiederherstellen",
+    "restoreConfirm": "Version {{version}} wiederherstellen? Der aktuelle Stand wird zuerst als neue Version gespeichert.",
+    "summaries": {
+      "created": "Projekt erstellt",
+      "imported": "Ältere Version importiert",
+      "manual": "Gespeicherte Version",
+      "beforeRestore": "Stand vor Wiederherstellung",
+      "beforeTemplate": "Stand vor Anwendung der Vorlage",
+      "completed": "Projekt abgeschlossen",
+      "signed": "Protokoll unterschrieben"
+    },
+    "actions": {
+      "created": "Projekt erstellt",
+      "updated": "Bearbeitet",
+      "version": "Version gespeichert",
+      "restored": "Version wiederhergestellt",
+      "imported": "Importiert",
+      "imported_copy": "Als Kopie importiert",
+      "duplicated": "Kopie des Projekts"
+    },
+    "fields": {
+      "title": "Titel",
+      "protocolNumber": "Protokollnummer",
+      "status": "Status",
+      "internalNotes": "interne Notizen",
+      "realizator": "Auftragnehmer",
+      "ziadatel": "Auftraggeber",
+      "objectSpecs": "Objekte",
+      "meshAssessment": "Scannen",
+      "reCadPostprocessing": "RE und CAD",
+      "timeEstimation": "Kalkulation",
+      "deliverables": "Lieferumfang",
+      "nativeCadSpec": "natives CAD",
+      "startDate": "Zeitplan",
+      "advancedFeatures": "erweiterte Funktionen",
+      "realizatorSignature": "Unterschrift Auftragnehmer",
+      "ziadatelSignature": "Unterschrift Auftraggeber"
+    }
+  },
+  "backup": {
+    "title": "Datensicherung",
+    "description": "Projekte sind nur in diesem Browser gespeichert. Bewahren Sie eine verschlüsselte Datei mit allen Projekten, Firmen und Vorlagen sicher auf.",
+    "password": "Sicherungspasswort",
+    "passwordHint": "Mindestens 8 Zeichen. Ohne Passwort lässt sich die Sicherung nicht öffnen.",
+    "create": "Sicherung herunterladen",
+    "restore": "Aus Datei wiederherstellen",
+    "created": "Sicherung erstellt.",
+    "restored": "Wiederhergestellt: {{added}} neue Projekte, {{updated}} aktualisiert, {{skipped}} beibehalten (gleiche oder neuere Version vorhanden)."
+  },
+  "fileError": {
+    "notOurFile": "Dies ist keine Datei von RevEng Protocol Manager.",
+    "unsupportedVersion": "Die Datei wurde mit einer neueren Version erstellt. Aktualisieren Sie die App.",
+    "wrongPassword": "Falsches Passwort oder beschädigte Datei",
+    "invalidContent": "Die Datei wurde geöffnet, ihr Inhalt ist jedoch ungültig.",
+    "tooLarge": "Die Datei ist zu groß (max. 300 MB).",
+    "unknown": "Die Datei konnte nicht verarbeitet werden."
   }
 }

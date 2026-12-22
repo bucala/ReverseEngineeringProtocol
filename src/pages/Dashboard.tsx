@@ -28,12 +28,11 @@ const STATUS_COLORS: Record<ProjectStatus, 'default' | 'warning' | 'info' | 'suc
 export default function Dashboard() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { projects, setActiveProject, createProject } = useProjectStore()
+  const { projects, createProject } = useProjectStore()
   const [importOpen, setImportOpen] = useState(false)
 
   const handleNewProject = () => {
-    createProject()
-    navigate('/projects/new')
+    navigate(`/projects/${createProject().id}`)
   }
 
   const total = projects.length
@@ -73,7 +72,7 @@ export default function Dashboard() {
               <ButtonBase
                 sx={{ width: '100%', textAlign: 'left', display: 'block', px: 0.5, py: 1, borderRadius: 1,
                   '&:hover': { bgcolor: 'action.hover' } }}
-                onClick={() => { setActiveProject(project.id); navigate(`/projects/${project.id}`) }}
+                onClick={() => navigate(`/projects/${project.id}`)}
               >
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>

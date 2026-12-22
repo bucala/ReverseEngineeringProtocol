@@ -17,7 +17,6 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
 import type { Project } from '@/types'
-import { useCompanyStore } from '@/store/companyStore'
 import { exportReproj, downloadBlob, sanitizeFilename } from '@/utils/fileFormat'
 
 interface Props {
@@ -28,7 +27,6 @@ interface Props {
 
 export default function ExportDialog({ open, project, onClose }: Props) {
   const { t } = useTranslation()
-  const { profiles } = useCompanyStore()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
@@ -47,7 +45,7 @@ export default function ExportDialog({ open, project, onClose }: Props) {
     }
     setLoading(true)
     try {
-      const blob = await exportReproj(project, profiles, password)
+      const blob = await exportReproj(project, password)
       const filename = `${sanitizeFilename(project.protocolNumber || project.id)}.reproj`
       downloadBlob(blob, filename)
       onClose()

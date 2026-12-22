@@ -8,20 +8,13 @@ export default [
   { ignores: ['dist/**', 'node_modules/**'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
         ecmaFeatures: { jsx: true },
-      },
-      globals: {
-        window: 'readonly', document: 'readonly', localStorage: 'readonly', crypto: 'readonly',
-        File: 'readonly', Blob: 'readonly', FileReader: 'readonly', HTMLInputElement: 'readonly',
-        HTMLCanvasElement: 'readonly', HTMLDivElement: 'readonly', URL: 'readonly', atob: 'readonly', btoa: 'readonly',
-        ResizeObserver: 'readonly', requestAnimationFrame: 'readonly', cancelAnimationFrame: 'readonly', console: 'readonly',
-        setTimeout: 'readonly', clearTimeout: 'readonly', alert: 'readonly', fetch: 'readonly', React: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', ArrayBuffer: 'readonly', CryptoKey: 'readonly',
       },
     },
     plugins: {
@@ -32,6 +25,8 @@ export default [
     rules: {
       ...tsPlugin.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
+      // TypeScript already reports undefined names.
+      'no-undef': 'off',
       'react-refresh/only-export-components': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],

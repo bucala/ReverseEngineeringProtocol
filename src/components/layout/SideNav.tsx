@@ -28,7 +28,6 @@ export default function SideNav() {
   const navigate = useNavigate()
   const location = useLocation()
   const projects = useProjectStore((s) => s.projects)
-  const setActive = useProjectStore((s) => s.setActiveProject)
 
   return (
     <Box sx={{ overflow: 'auto', py: 1 }}>
@@ -66,10 +65,7 @@ export default function SideNav() {
               <ListItemButton
                 key={p.id}
                 selected={location.pathname === `/projects/${p.id}`}
-                onClick={() => {
-                  setActive(p.id)
-                  navigate(`/projects/${p.id}`)
-                }}
+                onClick={() => navigate(`/projects/${p.id}`)}
                 sx={{ borderRadius: 1, mx: 1 }}
               >
                 <ListItemIcon sx={{ minWidth: 36 }}>
