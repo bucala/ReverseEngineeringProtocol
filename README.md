@@ -2,7 +2,7 @@
 
 **Aplikácia pre správu protokolov reverzného inžinierstva**
 
-RevEng Protocol Manager je profesionálna webová a desktopová aplikácia určená pre firmy a inžinierov pracujúcich v oblasti reverzného inžinierstva. Umožňuje vytvárať, spravovať a exportovať podrobné protokoly o rozsahu prác (Protocol of Work Scope) pre 3D skenovanie, mesh processing a CAD postprocessing.
+RevEng Protocol Manager je webová aplikácia určená pre firmy a inžinierov pracujúcich v oblasti reverzného inžinierstva. Umožňuje vytvárať, spravovať a exportovať podrobné protokoly o rozsahu prác (Protocol of Work Scope) pre 3D skenovanie, mesh processing a CAD postprocessing.
 
 ---
 
@@ -72,24 +72,24 @@ Tlačidlo odhadu v kroku 5 navrhne hodiny pre všetky fázy a pred prepísaním 
 | Technológia | Verzia | Účel |
 |---|---|---|
 | React | 18.3 | UI framework |
-| TypeScript | 5.5 | Typová bezpečnosť |
-| Vite | 5.4 | Build tool |
+| TypeScript | 5 | Typová bezpečnosť |
+| Vite | 8 | Build tool |
 | MUI (Material UI) | 5.16 | Komponentová knižnica |
 | Zustand | 5.0 | State management |
-| i18next | 23 | Lokalizácia |
-| react-router-dom | 6 | Smerovanie |
+| i18next | 27 | Lokalizácia |
+| react-router-dom | 7 | Smerovanie |
 | react-dropzone | 14 | Upload obrázkov |
-| Vitest | 2 | Jednotkové testy |
+| Vitest | 5 | Jednotkové testy |
+| Playwright | 1.63 | Testy v prehliadači |
+| Anthropic SDK | – | Voliteľný odhad hodín |
 | Web Crypto API | – | AES-256-GCM šifrovanie |
-| Tauri | 1.6 | Desktopová aplikácia (voliteľné) |
-| Capacitor | 6 | Mobilná aplikácia (voliteľné) |
 
 ---
 
 ## Inštalácia a spustenie
 
 ### Požiadavky
-- Node.js 18+ (odporúčané 20+)
+- Node.js 22.12+ (alebo 20.19+)
 - npm 9+
 
 ### Inštalácia závislostí
@@ -111,9 +111,14 @@ Aplikácia bude dostupná na `http://localhost:3000`.
 ### Testy a kontrola
 
 ```bash
-npm test        # jednotkové testy
+npm test                          # jednotkové testy
 npm run lint
+npm run build
+npx playwright install chromium   # iba prvýkrát
+npm run test:e2e                  # testy v prehliadači nad zostavenou verziou
 ```
+
+To isté spúšťa GitHub Actions pri každom pull requeste (`.github/workflows/ci.yml`).
 
 ---
 
@@ -127,23 +132,9 @@ npm run build
 
 Výsledok bude v priečinku `dist/`.
 
-### Desktopová aplikácia (Tauri)
+### Desktopová a mobilná aplikácia
 
-```bash
-npm run tauri build
-```
-
-Vyžaduje nainštalovaný Rust a Tauri CLI.
-
-### Mobilná aplikácia (Capacitor / Android)
-
-```bash
-npm run build
-npm run cap:sync
-npm run cap:android
-```
-
-Vyžaduje Android Studio a Android SDK.
+Zatiaľ **nie sú súčasťou repozitára**: chýbajú projekty `src-tauri/` a `android/`, preto príkazy `npm run tauri` a `npm run cap:*` samy nič nezostavia. Pripravená je iba konfigurácia `capacitor.config.ts`. Na telefóne aj na počítači funguje webová verzia v prehliadači.
 
 ---
 
