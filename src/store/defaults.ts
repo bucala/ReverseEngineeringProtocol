@@ -66,6 +66,7 @@ export const defaultTimeEstimation = (): TimeEstimation => ({
   travelEntry: { label: 'Travel', hours: 0, rate: 45 },
   overhead: 10,
   discount: 0,
+  vatRate: 0,
 })
 
 export const defaultDeliverables = (): Deliverables => ({
@@ -166,6 +167,7 @@ export const createDefaultProject = (protocolNumber?: string): Project => {
     ziadatelSignature: null,
     signedAt: null,
     startDate: null,
+    daysOff: [],
     version: 1,
     auditLog: [{ id: uuidv4(), at: now, action: 'created', details: '' }],
     revisions: [{ version: 1, savedAt: now, summary: 'created' }],

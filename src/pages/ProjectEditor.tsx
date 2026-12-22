@@ -35,7 +35,8 @@ import TemplateDialog from '@/components/project/TemplateDialog'
 import SignatureDialog from '@/components/project/SignatureDialog'
 import HistoryDialog from '@/components/project/HistoryDialog'
 import { useSaveStatus } from '@/storage/saveQueue'
-import { printProtocol } from '@/components/project/ProtocolPrint'
+import { printProtocol } from '@/print/printDocument'
+import { buildSchedule, getPhaseHours, isPastDeadline } from '@/utils/estimation'
 import type { Project } from '@/types'
 
 const STEPS = ['project', 'object', 'mesh', 'recad', 'time', 'deliverables', 'nativecad', 'gantt', 'advanced'] as const
@@ -49,6 +50,8 @@ function getValidationIssues(project: Project, t: (key: string) => string): stri
   if (!project.objectSpecs.length || project.objectSpecs.some((o) => !o.name.trim())) issues.push(t('validation.objectNameMissing'))
   if (!project.deliverables.deadline) issues.push(t('validation.deadlineMissing'))
   if (project.nativeCadSpec.required && !project.nativeCadSpec.system) issues.push(t('validation.nativeCadSystemMissing'))
+  const schedule = buildSchedule(getPhaseHours(project), project.startDate, project.daysOff)
+  if (isPastDeadline(schedule, project.deliverables.deadline)) issues.push(t('validation.pastDeadline'))
   return issues
 }
 
@@ -109,6 +112,7 @@ function Editor({ project }: { project: Project }) {
   const [templateOpen, setTemplateOpen] = useState(false)
   const [signatureOpen, setSignatureOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [popupBlocked, setPopupBlocked] = useState(false)
 
   const handleUpdate = (patch: Partial<Project>) => updateProject(project.id, patch)
 
@@ -155,7 +159,7 @@ function Editor({ project }: { project: Project }) {
           <Button
             variant="outlined"
             startIcon={<PrintIcon />}
-            onClick={() => printProtocol(project, language)}
+            onClick={async () => setPopupBlocked(!(await printProtocol(project, language)))}
           >
             {t('protocol.generate')}
           </Button>
@@ -196,6 +200,12 @@ function Editor({ project }: { project: Project }) {
           </Button>
         </Stack>
       </Stack>
+
+      {popupBlocked && (
+        <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setPopupBlocked(false)}>
+          {t('protocol.popupBlocked')}
+        </Alert>
+      )}
 
       {/* Stepper navigation */}
       <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>

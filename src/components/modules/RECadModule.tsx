@@ -17,6 +17,7 @@ import ArchitectureIcon from '@mui/icons-material/Architecture'
 import MeshIcon from '@mui/icons-material/ViewInAr'
 import { useTranslation } from 'react-i18next'
 import type { RECadPostprocessing, REStrategy, SurfacingMethod, CadOutputFormat, MeshProcessingTasks, ReverseEngineeringSoftware } from '@/types'
+import { CAD_FORMAT_LABELS, RE_SOFTWARE_LABELS } from '@/utils/labels'
 import SectionCard from '@/components/common/SectionCard'
 
 interface Props {
@@ -39,27 +40,7 @@ const CAD_FORMATS: CadOutputFormat[] = [
   'PARASOLID',
 ]
 
-const CAD_LABELS: Record<CadOutputFormat, string> = {
-  CATIA_V5: 'CATIA V5',
-  CATIA_V6: 'CATIA V6',
-  SOLIDWORKS: 'SolidWorks',
-  NX: 'Siemens NX',
-  SOLIDEDGE: 'Solid Edge',
-  INVENTOR: 'Inventor',
-  CREO: 'PTC Creo',
-  STEP: 'STEP (.stp)',
-  IGES: 'IGES (.igs)',
-  PARASOLID: 'Parasolid (.x_t)',
-}
-
-const RE_SOFTWARE: { value: ReverseEngineeringSoftware; label: string }[] = [
-  { value: 'GEOMAGIC_DESIGN_X', label: 'Geomagic Design X' },
-  { value: 'QUICKSURFACE', label: 'QUICKSURFACE' },
-  { value: 'POLYWORKS', label: 'PolyWorks' },
-  { value: 'RHINO', label: 'Rhino' },
-  { value: 'RHINO_MESHSURFACE', label: 'Rhino + Meshsurface' },
-  { value: 'OTHER', label: 'Other' },
-]
+const RE_SOFTWARE: ReverseEngineeringSoftware[] = ['GEOMAGIC_DESIGN_X', 'QUICKSURFACE', 'POLYWORKS', 'RHINO', 'RHINO_MESHSURFACE', 'OTHER']
 
 const MESH_TASK_KEYS: (keyof MeshProcessingTasks)[] = [
   'errorCleaning',
@@ -164,19 +145,19 @@ export default function RECadModule({ value, onChange }: Props) {
           {/* Reverse Engineering software for scan-to-CAD preparation */}
           <Grid item xs={12}>
             <Typography variant="subtitle2" gutterBottom>
-              Reverse Engineering Software – STL/PLY mesh preparation for CAD
+              {t('recad.reSoftware')}
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-              Select tools used for the first cleanup, alignment, surfacing preparation and conversion of scan data into CAD-usable form.
+              {t('recad.reSoftwareHint')}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               {RE_SOFTWARE.map((software) => {
-                const selected = (value.reverseEngineeringSoftware ?? []).includes(software.value)
+                const selected = (value.reverseEngineeringSoftware ?? []).includes(software)
                 return (
                   <Chip
-                    key={software.value}
-                    label={software.label}
-                    onClick={() => toggleReSoftware(software.value)}
+                    key={software}
+                    label={software === 'OTHER' ? t('rePurpose.other') : RE_SOFTWARE_LABELS[software]}
+                    onClick={() => toggleReSoftware(software)}
                     color={selected ? 'secondary' : 'default'}
                     variant={selected ? 'filled' : 'outlined'}
                     clickable
@@ -189,7 +170,7 @@ export default function RECadModule({ value, onChange }: Props) {
           {(value.reverseEngineeringSoftware ?? []).includes('OTHER') && (
             <Grid item xs={12} md={6}>
               <TextField
-                label="Other RE software"
+                label={t('recad.reSoftwareOther')}
                 value={value.reverseEngineeringSoftwareOther ?? ''}
                 onChange={(e) => set('reverseEngineeringSoftwareOther', e.target.value)}
                 fullWidth
@@ -199,7 +180,7 @@ export default function RECadModule({ value, onChange }: Props) {
 
           <Grid item xs={12}>
             <TextField
-              label="Scan-to-CAD preparation notes (STL/PLY cleanup, alignment, mesh repairs, surfacing prep)"
+              label={t('recad.scanToCadNotes')}
               value={value.scanToCadPreparationNotes ?? ''}
               onChange={(e) => set('scanToCadPreparationNotes', e.target.value)}
               multiline
@@ -219,7 +200,7 @@ export default function RECadModule({ value, onChange }: Props) {
                 return (
                   <Chip
                     key={fmt}
-                    label={CAD_LABELS[fmt]}
+                    label={CAD_FORMAT_LABELS[fmt]}
                     onClick={() => toggleFormat(fmt)}
                     color={selected ? 'primary' : 'default'}
                     variant={selected ? 'filled' : 'outlined'}

@@ -156,22 +156,13 @@ Súbory `.reproj` a `.rebackup` sú vždy šifrované heslom, algoritmom **AES-2
 
 ## Generovanie PDF protokolu
 
-Protokol je generovaný priamo v prehliadači cez `ReactDOMServer.renderToStaticMarkup()`:
+1. Kliknúť na **„Generovať protokol (PDF)“** v editore projektu
+2. V novom okne sa otvorí dokument a dialóg tlače
+3. Zvoliť „Uložiť ako PDF“ alebo vytlačiť
 
-1. Kliknúť na tlačidlo **"Generovať protokol (PDF)"** v hornej lište editora projektu
-2. Otvorí sa nové okno s HTML dokumentom
-3. Automaticky sa spustí dialóg tlačiarne
-4. Uložiť ako PDF alebo vytlačiť
+Dokument obsahuje: hlavičku s oboma stranami a QR kódom, predmet zákazky s fotografiami, hodnotenie skenovania, RE a CAD, kalkuláciu s DPH, odovzdávku, natívne CAD prostredie (ak je požadované), harmonogram a podpisy. Prázdne sekcie sa vynechajú. Čísla strán sa tlačia v Chrome a Edge 131 a novších.
 
-Dokument obsahuje:
-- Hlavičku s logami a kontaktmi oboch strán (realizátor vľavo, žiadateľ vpravo)
-- Sekcia 1: Predmet zákazky (objekt, materiál, účel RE)
-- Sekcia 2: Hodnotenie skenovania
-- Sekcia 3: RE & CAD postprocessing
-- Sekcia 4: Kalkulácia času a nákladov (tabuľka)
-- Sekcia 5: Špecifikácia odovzdávky
-- Sekcia 6: Natívne CAD prostredie (len ak je požadované)
-- Podpisové bloky s miestom pre pečiatku
+Hodiny, ceny a dátumy počíta jediný modul `src/utils/estimation.ts`, preto sa editor, Gantt a PDF nemôžu rozísť.
 
 ---
 
@@ -198,15 +189,16 @@ src/
 │   ├── company/        # CompanyProfileDialog
 │   ├── layout/         # AppShell, TopBar, SideNav
 │   ├── modules/        # Moduly sprievodcu
-│   └── project/        # ProjectHeader, ExportDialog, ProtocolPrint
+│   └── project/        # ProjectHeader, dialógy exportu, importu, histórie
 ├── i18n/
 │   └── locales/        # sk.json, en.json, de.json
+├── print/              # Tlačené dokumenty: šablóna, štýly, preklady
 ├── storage/            # IndexedDB, fronta ukladania, stav uloženia
 ├── pages/              # Dashboard, ProjectEditor, CompanyProfiles, Settings
 ├── store/              # app, project, company, template store, defaults, normalize
 ├── theme/              # MUI téma
 ├── types/              # TypeScript typy (index.ts)
-└── utils/              # crypto.ts, fileFormat.ts, image.ts
+└── utils/              # crypto.ts, fileFormat.ts, image.ts, estimation.ts
 ```
 
 ### Kľúčové typy (`src/types/index.ts`)
