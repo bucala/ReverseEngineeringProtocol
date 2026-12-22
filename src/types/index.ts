@@ -274,7 +274,82 @@ export interface AdvancedProjectFeatures {
   compliance: ComplianceSettings
 }
 
-export interface Project {
+// ─── Scan Report ──────────────────────────────────────────────────────────────
+
+export interface PartySignatures {
+  realizatorSignature: string | null   // base64 PNG
+  ziadatelSignature: string | null     // base64 PNG
+  realizatorSignedAt: string | null
+  ziadatelSignedAt: string | null
+  realizatorSignerName: string
+  ziadatelSignerName: string
+}
+
+export type ScanStandard = 'none' | 'vdi2634_1' | 'vdi2634_2' | 'vdi2634_3' | 'iso10360_8' | 'iso10360_13' | 'other'
+export type AlignmentMethod = 'targets' | 'geometry' | 'best_fit' | 'datum' | 'none'
+export type ScanConclusion = 'pending' | 'accepted' | 'accepted_with_reservations' | 'rejected'
+
+export interface ScanMeasurement {
+  id: string
+  name: string
+  unit: 'mm' | '°'
+  nominal: number | null
+  measured: number | null
+  upper: number | null   // signed limit deviation, e.g. +0.1
+  lower: number | null   // signed limit deviation, e.g. -0.1
+}
+
+export interface ScanFile {
+  id: string
+  name: string
+  description: string
+  size: number | null
+  sha256: string
+}
+
+/** What the document says about the job; frozen when the report is signed. */
+export interface ScanContext {
+  protocolNumber: string
+  title: string
+  realizator: CompanyProfile | null
+  ziadatel: CompanyProfile | null
+  objects: Pick<ObjectSpec, 'name' | 'partNumber' | 'serialNumber' | 'material'>[]
+}
+
+/** Record of a finished scan – a document separate from the scope-of-work protocol. */
+export interface ScanReport extends PartySignatures {
+  createdAt: string
+  scannedAt: string | null   // ISO date
+  place: string
+  operator: string
+  scanningMethod: ScanningMethod
+  scannerModel: string
+  scannerSerial: string
+  software: string
+  accuracyMm: number | null
+  standard: ScanStandard
+  standardOther: string
+  calibrationCertificate: string
+  calibrationValidUntil: string | null   // ISO date
+  temperatureC: number | null
+  humidityPct: number | null
+  surfacePrep: string
+  scanCount: number | null
+  resolutionMm: number | null
+  alignmentMethod: AlignmentMethod
+  alignmentErrorMm: number | null
+  coveragePct: number | null
+  triangleCount: number | null
+  processNotes: string
+  measurements: ScanMeasurement[]
+  images: ObjectImage[]
+  conclusion: ScanConclusion
+  reservations: string
+  files: ScanFile[]
+  signedContext: ScanContext | null
+}
+
+export interface Project extends PartySignatures {
   id: string
   protocolNumber: string
   title: string
@@ -291,12 +366,6 @@ export interface Project {
   deliverables: Deliverables
   nativeCadSpec: NativeCadSpec
   internalNotes: string
-  realizatorSignature: string | null   // base64 PNG
-  ziadatelSignature: string | null     // base64 PNG
-  realizatorSignedAt: string | null
-  ziadatelSignedAt: string | null
-  realizatorSignerName: string
-  ziadatelSignerName: string
   /** @deprecated one date for both parties, kept to read old projects */
   signedAt: string | null
   /** Version of the document the signatures belong to */
@@ -309,6 +378,7 @@ export interface Project {
   auditLog: AuditEntry[]
   revisions: ProjectRevision[]
   advancedFeatures: AdvancedProjectFeatures
+  scanReport: ScanReport | null
 }
 
 // ─── Project Templates ────────────────────────────────────────────────────────

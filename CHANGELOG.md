@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.9.0] – 2026-12-22 – Protokol zo skenovania
+
+### Added
+- **Protokol zo skenovania**: samostatný dokument projektu so zariadením a kalibráciou, podmienkami, nameranými rozmermi, záverom, zoznamom súborov, vlastnými podpismi a PDF (SK/EN/DE).
+- Automatické vyhodnotenie rozmerov voči tolerancii a vloženie tabuľky z Excelu alebo CSV.
+- Kontrola pred odovzdaním: neplatná kalibrácia, nedostatočná presnosť skenera, rozpor medzi výsledkom a meraniami.
+- Kontrolný súčet SHA-256 odovzdaných súborov.
+
+### Fixed
+- Zmena urobená v tej istej milisekunde ako uloženie verzie sa nemusela dostať do histórie.
+
+---
+
 ## [1.8.1] – 2026-12-22 – Testy, CI a aktualizácia balíkov
 
 ### Added

@@ -552,7 +552,8 @@
       "beforeTemplate": "Stand vor Anwendung der Vorlage",
       "completed": "Projekt abgeschlossen",
       "signed": "Protokoll unterschrieben",
-      "beforeUnlock": "Stand vor Entfernen der Unterschriften"
+      "beforeUnlock": "Stand vor Entfernen der Unterschriften",
+      "beforeScanDelete": "Vor dem Löschen des Scanprotokolls"
     },
     "actions": {
       "created": "Projekt erstellt",
@@ -564,7 +565,10 @@
       "duplicated": "Kopie des Projekts",
       "signed": "Unterschrieben",
       "signaturesRemoved": "Unterschriften entfernt",
-      "signaturesInvalidated": "Unterschriften durch Inhaltsänderung entfernt"
+      "signaturesInvalidated": "Unterschriften durch Inhaltsänderung entfernt",
+      "scanSigned": "Scanprotokoll unterschrieben",
+      "scanSignaturesRemoved": "Unterschriften des Scanprotokolls entfernt",
+      "scanDeleted": "Scanprotokoll gelöscht"
     },
     "fields": {
       "title": "Titel",
@@ -583,7 +587,8 @@
       "advancedFeatures": "erweiterte Funktionen",
       "realizatorSignature": "Unterschrift Auftragnehmer",
       "ziadatelSignature": "Unterschrift Auftraggeber",
-      "daysOff": "freie Tage"
+      "daysOff": "freie Tage",
+      "scanReport": "Scanprotokoll"
     }
   },
   "backup": {
@@ -625,6 +630,114 @@
       "unavailable": "Der Claude-Dienst antwortet derzeit nicht.",
       "badRequest": "Claude hat die Anfrage abgelehnt.",
       "badAnswer": "Claude hat eine unbrauchbare Antwort geliefert."
+    }
+  },
+  "scan": {
+    "tabScope": "Leistungsumfang",
+    "tabScan": "Scanprotokoll",
+    "title": "3D-Scanprotokoll",
+    "intro": "Ein eigenes Dokument über den durchgeführten Scan: Gerät und Kalibrierung, Bedingungen, gemessene Maße, Ergebnis und übergebene Dateien. Firmen- und Teiledaten stammen aus dem Projekt, das Gerät aus dem letzten Protokoll.",
+    "create": "Protokoll erstellen",
+    "delete": "Protokoll löschen",
+    "deleteConfirm": "Scanprotokoll löschen? Es kann aus einer Version im Projektverlauf wiederhergestellt werden.",
+    "signTitle": "Scanprotokoll unterschreiben",
+    "locked": "Das Protokoll ist unterschrieben und gesperrt.",
+    "unlockConfirm": "Beide Unterschriften werden entfernt und das Protokoll kann bearbeitet werden. Speichern Sie vorher das unterschriebene PDF.",
+    "check": "Vor der Übergabe prüfen:",
+    "sections": {
+      "object": "Gescanntes Teil",
+      "device": "Gerät und Kalibrierung",
+      "conditions": "Bedingungen und Ablauf des Scans",
+      "results": "Messergebnisse",
+      "conclusion": "Ergebnis",
+      "files": "Übergebene Dateien"
+    },
+    "method": "Scanverfahren",
+    "scannerModel": "Scanner (Modell)",
+    "scannerSerial": "Seriennummer des Scanners",
+    "certificate": "Nr. des Kalibrierscheins",
+    "validUntil": "Kalibrierung gültig bis",
+    "accuracy": "Angegebene Scannergenauigkeit",
+    "software": "Software",
+    "standard": "Genauigkeit geprüft nach",
+    "standardOther": "Bezeichnung der Norm",
+    "scannedAt": "Scandatum",
+    "operator": "Bediener",
+    "place": "Ort des Scans",
+    "temperature": "Temperatur",
+    "temperatureHint": "Die Bezugstemperatur beträgt 20 °C (ISO 1).",
+    "humidity": "Luftfeuchtigkeit",
+    "surfacePrep": "Oberflächenvorbereitung",
+    "scanCount": "Anzahl der Aufnahmen",
+    "resolution": "Punktabstand",
+    "coverage": "Oberflächenabdeckung",
+    "triangles": "Anzahl der Dreiecke",
+    "alignment": "Ausrichtung der Aufnahmen",
+    "alignmentError": "Ausrichtungsfehler",
+    "feature": "Maß / Merkmal",
+    "unit": "Einheit",
+    "nominal": "Nennmaß",
+    "measured": "Istmaß",
+    "upper": "Ob. Abmaß",
+    "lower": "Unt. Abmaß",
+    "tolerance": "Toleranz",
+    "deviation": "Abweichung",
+    "verdict": "Ergebnis",
+    "addMeasurement": "Maß hinzufügen",
+    "paste": "Aus Tabelle einfügen",
+    "pasteLabel": "Zeilen aus Excel oder CSV",
+    "pasteHint": "Spaltenreihenfolge: Bezeichnung, Nennmaß, Istmaß, oberes und unteres Abmaß. Eine einzelne Toleranzspalte gilt als ±.",
+    "pasteFound": "Erkannte Maße: {{n}}",
+    "summary": "In Toleranz: {{ok}} · Außerhalb: {{nok}} · Nicht bewertet: {{open}}",
+    "uploadMaps": "Farbabweichungskarten und Scanfotos hochladen",
+    "conclusion": "Scanergebnis",
+    "reservations": "Vorbehalte und Anmerkungen",
+    "fileName": "Dateiname",
+    "fileDescription": "Beschreibung",
+    "fileSize": "Größe",
+    "pickFiles": "Dateien auswählen",
+    "addFile": "Manuell hinzufügen",
+    "hashing": "Prüfsumme wird berechnet…",
+    "fileUnreadable": "Die Datei {{name}} konnte nicht gelesen werden.",
+    "filesHint": "Gespeichert werden nur Name, Größe und SHA-256-Prüfsumme (bis 500 MB), nicht die Datei selbst.",
+    "status": {
+      "ok": "i. O.",
+      "nok": "n. i. O.",
+      "open": "Nicht bewertet"
+    },
+    "conclusions": {
+      "pending": "Noch nicht bewertet",
+      "accepted": "Angenommen",
+      "accepted_with_reservations": "Mit Vorbehalt angenommen",
+      "rejected": "Abgelehnt"
+    },
+    "alignments": {
+      "targets": "Referenzmarken",
+      "geometry": "Nach Teilegeometrie",
+      "best_fit": "Best-Fit zum CAD-Modell",
+      "datum": "Nach Bezügen (RPS)",
+      "none": "Keine (Einzelaufnahme)"
+    },
+    "standards": {
+      "none": "Nicht angegeben",
+      "vdi2634_1": "VDI/VDE 2634 Blatt 1 (punktförmige Antastung)",
+      "vdi2634_2": "VDI/VDE 2634 Blatt 2 (flächenhafte Antastung)",
+      "vdi2634_3": "VDI/VDE 2634 Blatt 3 (mehrere Einzelansichten)",
+      "iso10360_8": "ISO 10360-8 (KMG mit optischem Sensor)",
+      "iso10360_13": "ISO 10360-13 (optische 3D-Systeme)",
+      "other": "Andere Norm"
+    },
+    "issues": {
+      "dateMissing": "Das Scandatum fehlt.",
+      "operatorMissing": "Der Bediener fehlt.",
+      "scannerMissing": "Das Scannermodell fehlt.",
+      "calibrationMissing": "Kalibrierschein oder Gültigkeit fehlt.",
+      "calibrationExpired": "Die Kalibrierung war am Scandatum abgelaufen.",
+      "measurementsOpen": "Einige Maße sind nicht bewertbar: Wert oder Toleranz fehlt.",
+      "accuracyTooLow": "Die Scannergenauigkeit ist schlechter als die engste Toleranz.",
+      "conclusionMissing": "Das Scanergebnis fehlt; ohne dieses ist keine Unterschrift möglich.",
+      "acceptedWithNok": "Das Ergebnis lautet „Angenommen“, obwohl Maße außerhalb der Toleranz liegen.",
+      "reservationsMissing": "Die Vorbehalte sind nicht beschrieben."
     }
   }
 }

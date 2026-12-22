@@ -2,7 +2,7 @@ import type { Project } from '@/types'
 import { buildSchedule, computeCosts, formatIsoDate, formatMoney, getPhaseHours, sumHours, PHASES, type PhaseKey } from '@/utils/estimation'
 import { CAD_FORMAT_LABELS, CAD_SYSTEM_LABELS, FORMAT_2D_LABELS, RE_SOFTWARE_LABELS } from '@/utils/labels'
 import { PRINT_CSS } from './css'
-import { ChipCell, CompanyBlock, InfoRow, SignatureBlock } from './parts'
+import { ChipCell, DocumentHeader, InfoRow, SignatureBlocks } from './parts'
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const PHASE_LABELS: Record<PhaseKey, string> = {
@@ -50,24 +50,15 @@ export default function ProtocolPrint({ project, language, t, qrDataUrl }: Proto
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       {watermark && <div className="watermark">{watermark}</div>}
 
-      <div className="header">
-        <CompanyBlock company={realizator} t={t} />
-        <div className="protocol-title">
-          <h1>{t('protocolTitle')}</h1>
-          <h2>{t('protocolSubtitle')}</h2>
-          <div className="protocol-meta">
-            {t('protocolNumber')}: <strong>{project.protocolNumber}</strong>
-            {' | '}{t('version')}: <strong>{project.version}</strong>
-            {' | '}<span className="date-nowrap">{t('date')}: <strong>{date(new Date().toISOString())}</strong></span>
-            {' | '}{t('status')}: <strong>{t(project.status)}</strong>
-            {(confidentiality === 'confidential' || confidentiality === 'nda') && (
-              <div>{t('confidentiality')}: <strong>{t(confidentiality)}</strong></div>
-            )}
-          </div>
-          {qrDataUrl && <img src={qrDataUrl} className="qr" alt="QR" />}
-        </div>
-        <CompanyBlock company={ziadatel} t={t} alignRight />
-      </div>
+      <DocumentHeader title={t('protocolTitle')} subtitle={t('protocolSubtitle')} realizator={realizator} ziadatel={ziadatel} qrDataUrl={qrDataUrl} t={t}>
+        {t('protocolNumber')}: <strong>{project.protocolNumber}</strong>
+        {' | '}{t('version')}: <strong>{project.version}</strong>
+        {' | '}<span className="date-nowrap">{t('date')}: <strong>{date(new Date().toISOString())}</strong></span>
+        {' | '}{t('status')}: <strong>{t(project.status)}</strong>
+        {(confidentiality === 'confidential' || confidentiality === 'nda') && (
+          <div>{t('confidentiality')}: <strong>{t(confidentiality)}</strong></div>
+        )}
+      </DocumentHeader>
 
       {/* Section 1: Objects */}
       <div className="section">
@@ -355,10 +346,7 @@ export default function ProtocolPrint({ project, language, t, qrDataUrl }: Proto
       {/* Signatures */}
       <div className="signatures">
         <div className="signatures-title">{t('signatures')}</div>
-        <div className="sig-table">
-          <SignatureBlock title={t('realizatorSig')} company={realizator} signature={project.realizatorSignature} signerName={project.realizatorSignerName} signedAt={date(project.realizatorSignedAt)} t={t} />
-          <SignatureBlock title={t('ziadatelSig')} company={ziadatel} signature={project.ziadatelSignature} signerName={project.ziadatelSignerName} signedAt={date(project.ziadatelSignedAt)} t={t} />
-        </div>
+        <SignatureBlocks doc={project} realizator={realizator} ziadatel={ziadatel} date={date} t={t} />
         {project.modifiedAfterSigning && (
           <p style={{ marginTop: 8, color: '#B71C1C', fontWeight: 'bold' }}>
             {t('modifiedAfterSigning')} {project.signedVersion !== null && `(${t('version')} ${project.signedVersion})`}

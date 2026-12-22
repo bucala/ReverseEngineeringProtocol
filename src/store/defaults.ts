@@ -153,5 +153,6 @@ export const createDefaultProject = (protocolNumber?: string): Project => {
     auditLog: [{ id: uuidv4(), at: now, action: 'created', details: '' }],
     revisions: [{ version: 1, savedAt: now, summary: 'created' }],
     advancedFeatures: defaultAdvancedFeatures(),
+    scanReport: null,
   }
 }

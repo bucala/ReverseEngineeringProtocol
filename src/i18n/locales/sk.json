@@ -552,7 +552,8 @@
       "beforeTemplate": "Stav pred použitím šablóny",
       "completed": "Projekt dokončený",
       "signed": "Podpísaný protokol",
-      "beforeUnlock": "Stav pred zrušením podpisov"
+      "beforeUnlock": "Stav pred zrušením podpisov",
+      "beforeScanDelete": "Stav pred vymazaním protokolu zo skenovania"
     },
     "actions": {
       "created": "Projekt vytvorený",
@@ -564,7 +565,10 @@
       "duplicated": "Kópia projektu",
       "signed": "Podpis",
       "signaturesRemoved": "Podpisy zrušené",
-      "signaturesInvalidated": "Podpisy zrušené zmenou obsahu"
+      "signaturesInvalidated": "Podpisy zrušené zmenou obsahu",
+      "scanSigned": "Podpis protokolu zo skenovania",
+      "scanSignaturesRemoved": "Podpisy protokolu zo skenovania zrušené",
+      "scanDeleted": "Protokol zo skenovania vymazaný"
     },
     "fields": {
       "title": "názov",
@@ -583,7 +587,8 @@
       "advancedFeatures": "pokročilé funkcie",
       "realizatorSignature": "podpis realizátora",
       "ziadatelSignature": "podpis žiadateľa",
-      "daysOff": "voľné dni"
+      "daysOff": "voľné dni",
+      "scanReport": "protokol zo skenovania"
     }
   },
   "backup": {
@@ -625,6 +630,114 @@
       "unavailable": "Služba Claude momentálne neodpovedá.",
       "badRequest": "Claude požiadavku odmietol.",
       "badAnswer": "Claude vrátil nepoužiteľnú odpoveď."
+    }
+  },
+  "scan": {
+    "tabScope": "Rozsah prác",
+    "tabScan": "Protokol zo skenovania",
+    "title": "Protokol zo skenovania",
+    "intro": "Samostatný dokument o vykonanom skenovaní: zariadenie a kalibrácia, podmienky, namerané rozmery, výsledok a odovzdané súbory. Údaje o firmách a dielci sa prevezmú z projektu, zariadenie z posledného protokolu.",
+    "create": "Vytvoriť protokol",
+    "delete": "Vymazať protokol",
+    "deleteConfirm": "Vymazať protokol zo skenovania? Dá sa obnoviť z verzie v histórii projektu.",
+    "signTitle": "Podpis protokolu zo skenovania",
+    "locked": "Protokol je podpísaný a uzamknutý.",
+    "unlockConfirm": "Podpisy oboch strán sa odstránia a protokol sa bude dať upraviť. Podpísané PDF si predtým uložte.",
+    "check": "Pred odovzdaním skontrolujte:",
+    "sections": {
+      "object": "Skenovaný dielec",
+      "device": "Zariadenie a kalibrácia",
+      "conditions": "Podmienky a priebeh skenovania",
+      "results": "Namerané výsledky",
+      "conclusion": "Záver",
+      "files": "Odovzdané súbory"
+    },
+    "method": "Metóda skenovania",
+    "scannerModel": "Skener (typ)",
+    "scannerSerial": "Výrobné číslo skenera",
+    "certificate": "Číslo kalibračného listu",
+    "validUntil": "Kalibrácia platná do",
+    "accuracy": "Udávaná presnosť skenera",
+    "software": "Softvér",
+    "standard": "Presnosť overená podľa normy",
+    "standardOther": "Názov normy",
+    "scannedAt": "Dátum skenovania",
+    "operator": "Operátor",
+    "place": "Miesto skenovania",
+    "temperature": "Teplota",
+    "temperatureHint": "Referenčná teplota je 20 °C (ISO 1).",
+    "humidity": "Vlhkosť vzduchu",
+    "surfacePrep": "Príprava povrchu",
+    "scanCount": "Počet snímok",
+    "resolution": "Rozstup bodov",
+    "coverage": "Pokrytie povrchu",
+    "triangles": "Počet trojuholníkov",
+    "alignment": "Zarovnanie snímok",
+    "alignmentError": "Odchýlka zarovnania",
+    "feature": "Rozmer / prvok",
+    "unit": "Jednotka",
+    "nominal": "Menovitý",
+    "measured": "Nameraný",
+    "upper": "Horná odch.",
+    "lower": "Dolná odch.",
+    "tolerance": "Tolerancia",
+    "deviation": "Odchýlka",
+    "verdict": "Výsledok",
+    "addMeasurement": "Pridať rozmer",
+    "paste": "Vložiť z tabuľky",
+    "pasteLabel": "Riadky z Excelu alebo CSV",
+    "pasteHint": "Poradie stĺpcov: názov, menovitý rozmer, nameraný rozmer, horná a dolná odchýlka. Ak je tolerancia len v jednom stĺpci, použije sa ako ±.",
+    "pasteFound": "Rozpoznané rozmery: {{n}}",
+    "summary": "Vyhovuje: {{ok}} · Nevyhovuje: {{nok}} · Nevyhodnotené: {{open}}",
+    "uploadMaps": "Nahrať farebné mapy odchýlok a fotografie zo skenovania",
+    "conclusion": "Výsledok skenovania",
+    "reservations": "Výhrady a poznámky k záveru",
+    "fileName": "Názov súboru",
+    "fileDescription": "Popis",
+    "fileSize": "Veľkosť",
+    "pickFiles": "Vybrať súbory",
+    "addFile": "Pridať ručne",
+    "hashing": "Počíta sa kontrolný súčet…",
+    "fileUnreadable": "Súbor {{name}} sa nepodarilo načítať.",
+    "filesHint": "Do projektu sa zapíše iba názov, veľkosť a kontrolný súčet SHA-256 (do 500 MB), nie samotný súbor.",
+    "status": {
+      "ok": "Vyhovuje",
+      "nok": "Nevyhovuje",
+      "open": "Nevyhodnotené"
+    },
+    "conclusions": {
+      "pending": "Zatiaľ nevyhodnotené",
+      "accepted": "Vyhovuje",
+      "accepted_with_reservations": "Vyhovuje s výhradami",
+      "rejected": "Nevyhovuje"
+    },
+    "alignments": {
+      "targets": "Referenčné body",
+      "geometry": "Podľa geometrie dielca",
+      "best_fit": "Best-fit na CAD model",
+      "datum": "Podľa základní (datum / RPS)",
+      "none": "Bez zarovnania (jedna snímka)"
+    },
+    "standards": {
+      "none": "Neuvedené",
+      "vdi2634_1": "VDI/VDE 2634, časť 1 (bodové snímanie)",
+      "vdi2634_2": "VDI/VDE 2634, časť 2 (plošné snímanie)",
+      "vdi2634_3": "VDI/VDE 2634, časť 3 (viac pohľadov)",
+      "iso10360_8": "ISO 10360-8 (CMM s optickým snímačom)",
+      "iso10360_13": "ISO 10360-13 (optické 3D systémy)",
+      "other": "Iná norma"
+    },
+    "issues": {
+      "dateMissing": "Chýba dátum skenovania.",
+      "operatorMissing": "Chýba meno operátora.",
+      "scannerMissing": "Chýba typ skenera.",
+      "calibrationMissing": "Chýba kalibračný list alebo jeho platnosť.",
+      "calibrationExpired": "Kalibrácia bola v deň skenovania neplatná.",
+      "measurementsOpen": "Niektoré rozmery sa nedajú vyhodnotiť, chýba hodnota alebo tolerancia.",
+      "accuracyTooLow": "Presnosť skenera je horšia než najužšia tolerancia.",
+      "conclusionMissing": "Chýba výsledok skenovania; bez neho sa protokol nedá podpísať.",
+      "acceptedWithNok": "Výsledok je „Vyhovuje“, ale niektoré rozmery sú mimo tolerancie.",
+      "reservationsMissing": "Výhrady nie sú opísané."
     }
   }
 }

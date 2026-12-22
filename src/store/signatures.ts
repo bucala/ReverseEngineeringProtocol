@@ -1,22 +1,51 @@
-import type { Project } from '@/types'
+import type { PartySignatures, Project } from '@/types'
 
-export const NO_SIGNATURES = {
+export const NO_PARTY_SIGNATURES: PartySignatures = {
   realizatorSignature: null,
   ziadatelSignature: null,
   realizatorSignedAt: null,
   ziadatelSignedAt: null,
   realizatorSignerName: '',
   ziadatelSignerName: '',
+}
+
+export const NO_SIGNATURES = {
+  ...NO_PARTY_SIGNATURES,
   signedAt: null,
   signedVersion: null,
   modifiedAfterSigning: false,
 } satisfies Partial<Project>
 
 /** Parts that are not in the signed document, so they may change after signing. */
-const FREE_FIELDS = new Set<keyof Project>(['status', 'internalNotes'])
+const FREE_FIELDS = new Set<keyof Project>(['status', 'internalNotes', 'scanReport'])
 
-export function isSigned(p: Project): boolean {
+export function isSigned(p: Pick<PartySignatures, 'realizatorSignature' | 'ziadatelSignature'>): boolean {
   return !!(p.realizatorSignature || p.ziadatelSignature)
+}
+
+export interface NewSignature {
+  image: string
+  name: string
+}
+
+export interface NewSignatures {
+  realizator: NewSignature | null
+  ziadatel: NewSignature | null
+}
+
+/** Signatures to add. An existing signature is never replaced. */
+export function addSignatures(doc: PartySignatures, { realizator, ziadatel }: NewSignatures, at: string) {
+  const patch: Partial<PartySignatures> = {}
+  const signers: string[] = []
+  if (realizator && !doc.realizatorSignature) {
+    Object.assign(patch, { realizatorSignature: realizator.image, realizatorSignerName: realizator.name, realizatorSignedAt: at })
+    signers.push(realizator.name || '–')
+  }
+  if (ziadatel && !doc.ziadatelSignature) {
+    Object.assign(patch, { ziadatelSignature: ziadatel.image, ziadatelSignerName: ziadatel.name, ziadatelSignedAt: at })
+    signers.push(ziadatel.name || '–')
+  }
+  return { patch, signers }
 }
 
 export function isLocked(p: Project): boolean {

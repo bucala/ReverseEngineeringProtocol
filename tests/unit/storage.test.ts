@@ -43,6 +43,19 @@ describe('project storage', () => {
     expect(await mediaCount()).toBe(1)
   })
 
+  it('stores scan report pictures the same way', async () => {
+    const { id } = store().createProject()
+    store().startScanReport(id)
+    store().updateScanReport(id, { images: [photo('M')] })
+    store().saveRevision(id, 'manual')
+    await flushSaves()
+    const record = await request((await openDb()).transaction(STORE_PROJECTS).objectStore(STORE_PROJECTS).get(id))
+    expect(JSON.stringify(record)).not.toContain('data:image')
+    expect(await mediaCount()).toBe(1)
+    await useProjectStore.persist.rehydrate()
+    expect(store().getProjectById(id)?.scanReport?.images[0].dataBase64).toBe(photo('M').dataBase64)
+  })
+
   it('removes unused media, but not media a version still needs', async () => {
     const { id } = store().createProject()
     addPhoto(id, 'A')

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import SignaturePad from 'signature_pad'
-import type { Project } from '@/types'
-import { useProjectStore, type NewSignature } from '@/store/projectStore'
+import type { PartySignatures } from '@/types'
+import type { NewSignature, NewSignatures } from '@/store/signatures'
 import { formatIsoDate } from '@/utils/estimation'
 
 interface PadProps {
@@ -104,13 +104,16 @@ function PartySignature({ title, signature, signerName, signedAt, defaultName, o
 
 interface Props {
   open: boolean
-  project: Project
+  title: string
+  info: string
+  doc: PartySignatures
+  defaultNames: { realizator: string; ziadatel: string }
+  onSign: (signatures: NewSignatures) => void
   onClose: () => void
 }
 
-export default function SignatureDialog({ open, project, onClose }: Props) {
+export default function SignatureDialog({ open, title, info, doc, defaultNames, onSign, onClose }: Props) {
   const { t } = useTranslation()
-  const signProject = useProjectStore((s) => s.signProject)
   const [realizator, setRealizator] = useState<NewSignature | null>(null)
   const [ziadatel, setZiadatel] = useState<NewSignature | null>(null)
 
@@ -122,26 +125,26 @@ export default function SignatureDialog({ open, project, onClose }: Props) {
 
   return (
     <Dialog open={open} onClose={close} maxWidth="md" fullWidth>
-      <DialogTitle>{t('signature.title')}</DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <Alert severity="info" sx={{ mb: 2 }}>
-          {t(project.advancedFeatures.compliance.lockAfterSignature ? 'signature.willLock' : 'signature.graphicOnly')}
+          {info}
         </Alert>
         <Grid container spacing={3}>
           <PartySignature
             title={t('signature.realizator')}
-            signature={project.realizatorSignature}
-            signerName={project.realizatorSignerName}
-            signedAt={project.realizatorSignedAt}
-            defaultName={project.realizator?.contactPerson ?? ''}
+            signature={doc.realizatorSignature}
+            signerName={doc.realizatorSignerName}
+            signedAt={doc.realizatorSignedAt}
+            defaultName={defaultNames.realizator}
             onChange={setRealizator}
           />
           <PartySignature
             title={t('signature.ziadatel')}
-            signature={project.ziadatelSignature}
-            signerName={project.ziadatelSignerName}
-            signedAt={project.ziadatelSignedAt}
-            defaultName={project.ziadatel?.contactPerson ?? ''}
+            signature={doc.ziadatelSignature}
+            signerName={doc.ziadatelSignerName}
+            signedAt={doc.ziadatelSignedAt}
+            defaultName={defaultNames.ziadatel}
             onChange={setZiadatel}
           />
         </Grid>
@@ -152,7 +155,7 @@ export default function SignatureDialog({ open, project, onClose }: Props) {
           variant="contained"
           disabled={!realizator && !ziadatel}
           onClick={() => {
-            signProject(project.id, { realizator, ziadatel })
+            onSign({ realizator, ziadatel })
             close()
           }}
         >

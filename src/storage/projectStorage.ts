@@ -1,6 +1,6 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import type { ObjectSpec, Project } from '@/types'
+import type { ObjectImage, ObjectSpec, Project, ScanReport } from '@/types'
 import { openDb, request, txDone, STORE_KV, STORE_MEDIA, STORE_PROJECTS } from './db'
 import { enqueueSave } from './saveQueue'
 
@@ -31,17 +31,22 @@ let persisted = new Map<string, Project>()
 let persistedMedia = new Map<string, Set<string>>()
 
 function mapMedia(project: Project, fn: (data: string) => string): Project {
+  const mapImages = (images: ObjectImage[] | undefined) => (images ?? []).map((i) => ({ ...i, dataBase64: fn(i.dataBase64) }))
+  const mapReport = (r: ScanReport | null | undefined) => (r ? { ...r, images: mapImages(r.images) } : null)
   const mapSpecs = (specs: ObjectSpec[]): ObjectSpec[] =>
     specs.map((s) => ({
       ...s,
-      images: (s.images ?? []).map((i) => ({ ...i, dataBase64: fn(i.dataBase64) })),
+      images: mapImages(s.images),
       model3D: s.model3D ? { ...s.model3D, dataBase64: fn(s.model3D.dataBase64) } : null,
     }))
   return {
     ...project,
     objectSpecs: mapSpecs(project.objectSpecs ?? []),
+    scanReport: mapReport(project.scanReport),
     revisions: (project.revisions ?? []).map((r) =>
-      r.snapshot ? { ...r, snapshot: { ...r.snapshot, objectSpecs: mapSpecs(r.snapshot.objectSpecs) } } : r
+      r.snapshot
+        ? { ...r, snapshot: { ...r.snapshot, objectSpecs: mapSpecs(r.snapshot.objectSpecs), scanReport: mapReport(r.snapshot.scanReport) } }
+        : r
     ),
   }
 }

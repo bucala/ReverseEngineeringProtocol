@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import type { ObjectSpec, Project, ProjectTemplate } from '@/types'
+import type { ObjectImage, ObjectSpec, Project, ProjectTemplate, ScanReport } from '@/types'
 import {
   createDefaultProject,
   defaultDeliverables,
@@ -9,6 +9,7 @@ import {
   defaultRECad,
   defaultTimeEstimation,
 } from './defaults'
+import { defaultMeasurement, defaultScanFile, defaultScanReport } from './scanReport'
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -27,13 +28,28 @@ export function withDefaults<T>(defaults: T, value: unknown): T {
   return (typeof value === typeof defaults ? value : defaults) as T
 }
 
+function normalizeImages(images: ObjectImage[]): ObjectImage[] {
+  return images
+    .filter((i) => typeof i?.dataBase64 === 'string' && i.dataBase64.startsWith('data:image/'))
+    .map((i) => ({ ...i, id: i.id || uuidv4(), description: i.description ?? '', takenAt: i.takenAt ?? null }))
+}
+
+function normalizeScanReport(value: unknown): ScanReport | null {
+  if (!isPlainObject(value)) return null
+  const r = withDefaults(defaultScanReport(), value)
+  return {
+    ...r,
+    images: normalizeImages(r.images),
+    measurements: r.measurements.map((m) => withDefaults(defaultMeasurement(), m)),
+    files: r.files.map((f) => withDefaults(defaultScanFile(), f)),
+  }
+}
+
 function normalizeObjectSpec(spec: unknown): ObjectSpec {
   const s = withDefaults(defaultObjectSpec(), spec)
   return {
     ...s,
-    images: s.images
-      .filter((i) => typeof i?.dataBase64 === 'string' && i.dataBase64.startsWith('data:image/'))
-      .map((i) => ({ ...i, id: i.id || uuidv4(), description: i.description ?? '', takenAt: i.takenAt ?? null })),
+    images: normalizeImages(s.images),
     model3D: s.model3D?.dataBase64 ? s.model3D : null,
   }
 }
@@ -54,7 +70,7 @@ export function normalizeProject(project: Project): Project {
     auditLog: [{ id: uuidv4(), at: createdAt, action: 'imported', details: '' }],
     revisions: [{ version, savedAt: project.updatedAt ?? createdAt, summary: 'imported' }],
   }
-  const result = { ...withDefaults(defaults, rest), objectSpecs: specs.map(normalizeObjectSpec) }
+  const result = { ...withDefaults(defaults, rest), objectSpecs: specs.map(normalizeObjectSpec), scanReport: normalizeScanReport(project.scanReport) }
   // Older versions stored one date for both signatures.
   if (result.realizatorSignature) result.realizatorSignedAt ??= result.signedAt
   if (result.ziadatelSignature) result.ziadatelSignedAt ??= result.signedAt

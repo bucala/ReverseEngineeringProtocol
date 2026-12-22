@@ -2,20 +2,16 @@ import i18n from '@/i18n'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import type { AuditEntry, Project, ProjectSnapshot } from '@/types'
+import type { AuditEntry, Project, ProjectSnapshot, ScanReport } from '@/types'
 import { projectStorage } from '@/storage/projectStorage'
 import { createDefaultProject } from './defaults'
 import { normalizeProject } from './normalize'
-import { guardSignedPatch, isSigned, NO_SIGNATURES } from './signatures'
+import { addSignatures, guardSignedPatch, isSigned, NO_PARTY_SIGNATURES, NO_SIGNATURES, type NewSignatures } from './signatures'
+import { createScanReport, scanContext } from './scanReport'
 import { useCompanyStore } from './companyStore'
 
 interface ImportOptions {
   asCopy?: boolean
-}
-
-export interface NewSignature {
-  image: string
-  name: string
 }
 
 interface ProjectState {
@@ -30,10 +26,17 @@ interface ProjectState {
   /** Records a restorable version. Returns false when nothing changed since the last one. */
   saveRevision: (id: string, summary: string) => boolean
   /** Adds signatures of the parties that signed now; an existing signature is never replaced. */
-  signProject: (id: string, signatures: { realizator: NewSignature | null; ziadatel: NewSignature | null }) => void
+  signProject: (id: string, signatures: NewSignatures) => void
   /** Removes both signatures so the document can be edited; the signed version stays in history. */
   clearSignatures: (id: string) => void
   restoreRevision: (id: string, version: number) => void
+  /** Starts the scan report, prefilled from the project and the last used equipment. */
+  startScanReport: (id: string) => void
+  /** Ignored once the report is signed. */
+  updateScanReport: (id: string, patch: Partial<ScanReport>) => void
+  signScanReport: (id: string, signatures: NewSignatures) => void
+  clearScanSignatures: (id: string) => void
+  deleteScanReport: (id: string) => void
   deleteProject: (id: string) => void
   duplicateProject: (id: string) => Project | null
   setActiveProject: (id: string | null) => void
@@ -89,10 +92,19 @@ function copyProject(project: Project, protocolNumber: string, action: string): 
     updatedAt: now,
     // A signature belongs to the original document only.
     ...NO_SIGNATURES,
+    // A duplicate is a new job without a scan; an imported copy keeps its report to be signed again.
+    scanReport: action === 'duplicated' || !project.scanReport
+      ? null
+      : { ...project.scanReport, ...NO_PARTY_SIGNATURES, signedContext: null },
     version: 1,
     auditLog: [{ id: uuidv4(), at: now, action, details: project.protocolNumber }],
     revisions: [{ version: 1, savedAt: now, summary: 'created' }],
   })
+}
+
+/** Later than the last change, so an edit made within the same millisecond is still recognized as one. */
+function nextTime(project: Project | undefined): string {
+  return new Date(Math.max(Date.now(), project ? Date.parse(project.updatedAt) + 1 : 0)).toISOString()
 }
 
 export const useProjectStore = create<ProjectState>()(
@@ -117,7 +129,7 @@ export const useProjectStore = create<ProjectState>()(
         },
 
         updateProject: (id, patch) => {
-          const now = new Date().toISOString()
+          const now = nextTime(get().getProjectById(id))
           mutate(id, (p) => {
             const guarded = guardSignedPatch(p, patch)
             if (Object.keys(guarded.patch).length === 0) return p
@@ -131,20 +143,11 @@ export const useProjectStore = create<ProjectState>()(
           })
         },
 
-        signProject: (id, { realizator, ziadatel }) => {
+        signProject: (id, signatures) => {
           const project = get().getProjectById(id)
           if (!project) return
-          const now = new Date().toISOString()
-          const patch: Partial<Project> = {}
-          const signers: string[] = []
-          if (realizator && !project.realizatorSignature) {
-            Object.assign(patch, { realizatorSignature: realizator.image, realizatorSignerName: realizator.name, realizatorSignedAt: now })
-            signers.push(realizator.name || project.realizator?.name || '–')
-          }
-          if (ziadatel && !project.ziadatelSignature) {
-            Object.assign(patch, { ziadatelSignature: ziadatel.image, ziadatelSignerName: ziadatel.name, ziadatelSignedAt: now })
-            signers.push(ziadatel.name || project.ziadatel?.name || '–')
-          }
+          const now = nextTime(get().getProjectById(id))
+          const { patch, signers } = addSignatures(project, signatures, now)
           if (signers.length === 0) return
 
           // The second party signs the same version as the first one.
@@ -163,7 +166,7 @@ export const useProjectStore = create<ProjectState>()(
 
         clearSignatures: (id) => {
           get().saveRevision(id, 'beforeUnlock')
-          const now = new Date().toISOString()
+          const now = nextTime(get().getProjectById(id))
           mutate(id, (p) => ({
             ...p,
             ...NO_SIGNATURES,
@@ -177,7 +180,7 @@ export const useProjectStore = create<ProjectState>()(
           if (!project) return false
           const last = project.revisions[project.revisions.length - 1]
           if (last?.snapshot && last.savedAt === project.updatedAt) return false
-          const now = new Date().toISOString()
+          const now = nextTime(get().getProjectById(id))
           mutate(id, (p) => {
             const saved: Project = { ...p, version: p.version + 1, updatedAt: now }
             return {
@@ -197,13 +200,59 @@ export const useProjectStore = create<ProjectState>()(
           if (!snapshot) return
           // Keep the current state restorable before replacing it.
           get().saveRevision(id, 'beforeRestore')
-          const now = new Date().toISOString()
+          const now = nextTime(get().getProjectById(id))
           mutate(id, (p) => ({
             ...normalizeProject({ ...snapshot, auditLog: p.auditLog, revisions: p.revisions }),
             version: p.version,
+            // The report is a separate document: going back in the scope must not undo it, only bring back a deleted one.
+            scanReport: p.scanReport ?? normalizeProject({ ...snapshot, auditLog: [], revisions: [] }).scanReport,
             updatedAt: now,
             auditLog: addAudit(p.auditLog, 'restored', `v${version}`, now),
           }))
+        },
+
+        startScanReport: (id) => {
+          const project = get().getProjectById(id)
+          if (!project || project.scanReport) return
+          get().updateProject(id, { scanReport: createScanReport(project, get().projects) })
+        },
+
+        updateScanReport: (id, patch) => {
+          const report = get().getProjectById(id)?.scanReport
+          if (!report || isSigned(report)) return
+          get().updateProject(id, { scanReport: { ...report, ...patch } })
+        },
+
+        signScanReport: (id, signatures) => {
+          const project = get().getProjectById(id)
+          if (!project?.scanReport) return
+          const now = nextTime(get().getProjectById(id))
+          const { patch, signers } = addSignatures(project.scanReport, signatures, now)
+          if (signers.length === 0) return
+          mutate(id, (p) => ({
+            ...p,
+            scanReport: { ...p.scanReport!, ...patch, signedContext: p.scanReport!.signedContext ?? scanContext(p) },
+            updatedAt: now,
+            auditLog: addAudit(p.auditLog, 'scanSigned', signers.join(', '), now),
+          }))
+        },
+
+        clearScanSignatures: (id) => {
+          const now = nextTime(get().getProjectById(id))
+          mutate(id, (p) => p.scanReport
+            ? {
+                ...p,
+                scanReport: { ...p.scanReport, ...NO_PARTY_SIGNATURES, signedContext: null },
+                updatedAt: now,
+                auditLog: addAudit(p.auditLog, 'scanSignaturesRemoved', '', now),
+              }
+            : p)
+        },
+
+        deleteScanReport: (id) => {
+          get().saveRevision(id, 'beforeScanDelete')
+          const now = nextTime(get().getProjectById(id))
+          mutate(id, (p) => ({ ...p, scanReport: null, updatedAt: now, auditLog: addAudit(p.auditLog, 'scanDeleted', '', now) }))
         },
 
         deleteProject: (id) => {

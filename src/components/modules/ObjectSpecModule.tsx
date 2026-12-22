@@ -12,9 +12,7 @@ import {
   Box,
   Typography,
   IconButton,
-  Tooltip,
   Stack,
-  Paper,
   Chip,
   Button,
   Divider,
@@ -22,16 +20,14 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
-import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate'
 import ViewInArIcon from '@mui/icons-material/ViewInAr'
 import CategoryIcon from '@mui/icons-material/Category'
 import { useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
-import { v4 as uuidv4 } from 'uuid'
-import type { ObjectSpec, ObjectImage, REPurpose } from '@/types'
+import type { ObjectSpec, REPurpose } from '@/types'
 import SectionCard from '@/components/common/SectionCard'
 
-import { compressImage } from '@/utils/image'
+import ImageUpload from '@/components/common/ImageUpload'
 import { arrayBufferToBase64 } from '@/utils/crypto'
 import { defaultObjectSpec } from '@/store/defaults'
 
@@ -40,100 +36,7 @@ const RE_PURPOSES: REPurpose[] = ['spare_part', 'design_innovation', 'archiving'
 
 const ModelViewer3D = lazy(() => import('@/components/common/ModelViewer3D'))
 
-const MAX_IMAGE_SIZE = 40 * 1024 * 1024 // source photo; it is downscaled before saving
-const MAX_IMAGES_PER_OBJECT = 12
 const MAX_MODEL_SIZE = 50 * 1024 * 1024 // 50 MB
-
-// ─── Image dropzone (per-object) ─────────────────────────────────────────────
-
-function ImageDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: ObjectSpec) => void }) {
-  const { t } = useTranslation()
-  const [imageError, setImageError] = useState<string | null>(null)
-  const latest = useRef({ spec, onChange })
-  latest.current = { spec, onChange }
-
-  const onDrop = useCallback(
-    async (acceptedFiles: File[]) => {
-      setImageError(null)
-      const remainingSlots = MAX_IMAGES_PER_OBJECT - spec.images.length
-      if (remainingSlots <= 0) {
-        setImageError(t('object.imageLimitReached'))
-        return
-      }
-      const newImages: ObjectImage[] = []
-      for (const file of acceptedFiles.slice(0, remainingSlots)) {
-        if (file.size > MAX_IMAGE_SIZE) {
-          setImageError(t('object.imageTooBig'))
-          continue
-        }
-        try {
-          const dataBase64 = await compressImage(file)
-          newImages.push({ id: uuidv4(), dataBase64, mimeType: 'image/jpeg', description: file.name, takenAt: null })
-        } catch {
-          setImageError(t('object.imageUnreadable', { name: file.name }))
-        }
-      }
-      if (newImages.length === 0) return
-      // Use the latest value: the form may have been edited while photos were processed.
-      const current = latest.current
-      current.onChange({ ...current.spec, images: [...current.spec.images, ...newImages] })
-    },
-    [spec.images.length, t]
-  )
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop, accept: { 'image/*': [] }, multiple: true,
-  })
-
-  const updateDesc = (id: string, description: string) =>
-    onChange({ ...spec, images: spec.images.map((img) => img.id === id ? { ...img, description } : img) })
-
-  const removeImg = (id: string) =>
-    onChange({ ...spec, images: spec.images.filter((img) => img.id !== id) })
-
-  return (
-    <Box>
-      <Box
-        {...getRootProps()}
-        sx={{
-          border: '2px dashed',
-          borderColor: isDragActive ? 'primary.main' : 'divider',
-          borderRadius: 2,
-          p: 2,
-          textAlign: 'center',
-          cursor: 'pointer',
-          bgcolor: isDragActive ? 'action.hover' : 'background.default',
-          transition: 'all 0.2s',
-        }}
-      >
-        <input {...getInputProps()} />
-        <AddPhotoAlternateIcon sx={{ fontSize: 32, color: 'text.disabled', mb: 0.5 }} />
-        <Typography variant="caption" display="block" color="text.secondary">
-          {t('object.uploadImages')}
-        </Typography>
-      </Box>
-      {imageError && <Typography variant="caption" color="error" display="block" sx={{ mt: 0.5 }}>{imageError}</Typography>}
-      {spec.images.length > 0 && (
-        <Stack direction="row" flexWrap="wrap" gap={1.5} sx={{ mt: 1.5 }}>
-          {spec.images.map((img) => (
-            <Paper key={img.id} variant="outlined" sx={{ width: 130, p: 0.75, position: 'relative' }}>
-              <Box component="img" src={img.dataBase64} alt={img.description}
-                sx={{ width: '100%', height: 80, objectFit: 'cover', borderRadius: 1, display: 'block', mb: 0.75 }} />
-              <TextField value={img.description} onChange={(e) => updateDesc(img.id, e.target.value)}
-                placeholder={t('object.imageDescription')} size="small" fullWidth />
-              <Tooltip title={t('object.removeImage')}>
-                <IconButton size="small" color="error" onClick={() => removeImg(img.id)}
-                  sx={{ position: 'absolute', top: 2, right: 2 }}>
-                  <DeleteIcon sx={{ fontSize: 14 }} />
-                </IconButton>
-              </Tooltip>
-            </Paper>
-          ))}
-        </Stack>
-      )}
-    </Box>
-  )
-}
 
 // ─── 3D Model dropzone ────────────────────────────────────────────────────────
 
@@ -336,7 +239,7 @@ function ObjectForm({
             <Typography variant="caption" color="text.secondary" gutterBottom display="block">
               {t('object.images')}
             </Typography>
-            <ImageDropzone spec={spec} onChange={onChange} />
+            <ImageUpload images={spec.images} onChange={(images) => set('images', images)} />
           </Grid>
 
           <Grid item xs={12}>

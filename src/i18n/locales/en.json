@@ -552,7 +552,8 @@
       "beforeTemplate": "State before applying a template",
       "completed": "Project completed",
       "signed": "Protocol signed",
-      "beforeUnlock": "State before removing signatures"
+      "beforeUnlock": "State before removing signatures",
+      "beforeScanDelete": "Before deleting the scan report"
     },
     "actions": {
       "created": "Project created",
@@ -564,7 +565,10 @@
       "duplicated": "Copy of project",
       "signed": "Signed",
       "signaturesRemoved": "Signatures removed",
-      "signaturesInvalidated": "Signatures removed by a content change"
+      "signaturesInvalidated": "Signatures removed by a content change",
+      "scanSigned": "Scan report signed",
+      "scanSignaturesRemoved": "Scan report signatures removed",
+      "scanDeleted": "Scan report deleted"
     },
     "fields": {
       "title": "title",
@@ -583,7 +587,8 @@
       "advancedFeatures": "advanced features",
       "realizatorSignature": "contractor signature",
       "ziadatelSignature": "client signature",
-      "daysOff": "days off"
+      "daysOff": "days off",
+      "scanReport": "scan report"
     }
   },
   "backup": {
@@ -625,6 +630,114 @@
       "unavailable": "The Claude service is not responding at the moment.",
       "badRequest": "Claude rejected the request.",
       "badAnswer": "Claude returned an unusable answer."
+    }
+  },
+  "scan": {
+    "tabScope": "Scope of work",
+    "tabScan": "Scan report",
+    "title": "3D scan report",
+    "intro": "A separate document about the completed scan: equipment and calibration, conditions, measured dimensions, result and delivered files. Company and part data come from the project, equipment from the last report.",
+    "create": "Create report",
+    "delete": "Delete report",
+    "deleteConfirm": "Delete the scan report? It can be restored from a version in the project history.",
+    "signTitle": "Sign the scan report",
+    "locked": "The report is signed and locked.",
+    "unlockConfirm": "Both signatures will be removed and the report can be edited. Save the signed PDF first.",
+    "check": "Check before handover:",
+    "sections": {
+      "object": "Scanned part",
+      "device": "Equipment and calibration",
+      "conditions": "Scanning conditions and process",
+      "results": "Measured results",
+      "conclusion": "Conclusion",
+      "files": "Delivered files"
+    },
+    "method": "Scanning method",
+    "scannerModel": "Scanner (model)",
+    "scannerSerial": "Scanner serial number",
+    "certificate": "Calibration certificate no.",
+    "validUntil": "Calibration valid until",
+    "accuracy": "Stated scanner accuracy",
+    "software": "Software",
+    "standard": "Accuracy verified according to",
+    "standardOther": "Name of the standard",
+    "scannedAt": "Scan date",
+    "operator": "Operator",
+    "place": "Scan location",
+    "temperature": "Temperature",
+    "temperatureHint": "The reference temperature is 20 °C (ISO 1).",
+    "humidity": "Air humidity",
+    "surfacePrep": "Surface preparation",
+    "scanCount": "Number of scans",
+    "resolution": "Point spacing",
+    "coverage": "Surface coverage",
+    "triangles": "Number of triangles",
+    "alignment": "Alignment method",
+    "alignmentError": "Alignment error",
+    "feature": "Dimension / feature",
+    "unit": "Unit",
+    "nominal": "Nominal",
+    "measured": "Measured",
+    "upper": "Upper dev.",
+    "lower": "Lower dev.",
+    "tolerance": "Tolerance",
+    "deviation": "Deviation",
+    "verdict": "Result",
+    "addMeasurement": "Add dimension",
+    "paste": "Paste from spreadsheet",
+    "pasteLabel": "Rows from Excel or CSV",
+    "pasteHint": "Column order: name, nominal, measured, upper and lower deviation. A single tolerance column is used as ±.",
+    "pasteFound": "Recognized dimensions: {{n}}",
+    "summary": "Within: {{ok}} · Out: {{nok}} · Not evaluated: {{open}}",
+    "uploadMaps": "Upload deviation colour maps and scan photos",
+    "conclusion": "Scan result",
+    "reservations": "Reservations and remarks",
+    "fileName": "File name",
+    "fileDescription": "Description",
+    "fileSize": "Size",
+    "pickFiles": "Choose files",
+    "addFile": "Add manually",
+    "hashing": "Calculating checksum…",
+    "fileUnreadable": "The file {{name}} could not be read.",
+    "filesHint": "Only the name, size and SHA-256 checksum (up to 500 MB) are recorded, not the file itself.",
+    "status": {
+      "ok": "Pass",
+      "nok": "Fail",
+      "open": "Not evaluated"
+    },
+    "conclusions": {
+      "pending": "Not evaluated yet",
+      "accepted": "Accepted",
+      "accepted_with_reservations": "Accepted with reservations",
+      "rejected": "Rejected"
+    },
+    "alignments": {
+      "targets": "Reference targets",
+      "geometry": "By part geometry",
+      "best_fit": "Best fit to CAD model",
+      "datum": "By datums (RPS)",
+      "none": "None (single scan)"
+    },
+    "standards": {
+      "none": "Not stated",
+      "vdi2634_1": "VDI/VDE 2634 Part 1 (point-by-point probing)",
+      "vdi2634_2": "VDI/VDE 2634 Part 2 (area scanning)",
+      "vdi2634_3": "VDI/VDE 2634 Part 3 (multiple views)",
+      "iso10360_8": "ISO 10360-8 (CMM with optical sensor)",
+      "iso10360_13": "ISO 10360-13 (optical 3D systems)",
+      "other": "Other standard"
+    },
+    "issues": {
+      "dateMissing": "The scan date is missing.",
+      "operatorMissing": "The operator is missing.",
+      "scannerMissing": "The scanner model is missing.",
+      "calibrationMissing": "The calibration certificate or its validity is missing.",
+      "calibrationExpired": "The calibration had expired on the scan date.",
+      "measurementsOpen": "Some dimensions cannot be evaluated: a value or tolerance is missing.",
+      "accuracyTooLow": "The scanner accuracy is worse than the tightest tolerance.",
+      "conclusionMissing": "The scan result is missing; the report cannot be signed without it.",
+      "acceptedWithNok": "The result is “Accepted” although some dimensions are out of tolerance.",
+      "reservationsMissing": "The reservations are not described."
     }
   }
 }
