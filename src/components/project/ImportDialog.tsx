@@ -25,6 +25,8 @@ import { useCompanyStore } from '@/store/companyStore'
 import { importReproj } from '@/utils/fileFormat'
 import { fileErrorKey } from '@/utils/fileError'
 
+type ImportPayload = Awaited<ReturnType<typeof importReproj>>
+
 interface Props {
   open: boolean
   onClose: () => void
@@ -40,6 +42,7 @@ export default function ImportDialog({ open, onClose }: Props) {
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [conflict, setConflict] = useState<ImportPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,18 +53,21 @@ export default function ImportDialog({ open, onClose }: Props) {
     }
   }
 
+  const finish = (payload: ImportPayload, asCopy: boolean) => {
+    const imported = importProject(payload.project, { asCopy })
+    useCompanyStore.getState().addMissingProfiles(payload.companyProfiles)
+    resetAndClose()
+    navigate(`/projects/${imported.id}`)
+  }
+
   const handleImport = async () => {
     if (!file || !password) return
     setError(null)
     setLoading(true)
     try {
       const payload = await importReproj(file, password)
-      const conflict = projects.some((p) => p.id === payload.project.id)
-      const asCopy = conflict && !window.confirm(t('project.importOverwriteConfirm'))
-      const imported = importProject(payload.project, { asCopy })
-      useCompanyStore.getState().addMissingProfiles(payload.companyProfiles)
-      resetAndClose()
-      navigate(`/projects/${imported.id}`)
+      if (projects.some((p) => p.id === payload.project.id)) setConflict(payload)
+      else finish(payload, false)
     } catch (err) {
       setError(t(fileErrorKey(err)))
     } finally {
@@ -75,6 +81,7 @@ export default function ImportDialog({ open, onClose }: Props) {
 
   const resetAndClose = () => {
     setFile(null)
+    setConflict(null)
     setPassword('')
     setError(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -166,6 +173,18 @@ export default function ImportDialog({ open, onClose }: Props) {
           {t('common.import')}
         </Button>
       </DialogActions>
+
+      <Dialog open={!!conflict} onClose={() => setConflict(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>{t('project.importExists')}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">{t('project.importExistsText', { name: conflict?.project.title || conflict?.project.protocolNumber })}</Typography>
+        </DialogContent>
+        <DialogActions sx={{ flexWrap: 'wrap' }}>
+          <Button onClick={() => setConflict(null)}>{t('common.cancel')}</Button>
+          <Button color="error" onClick={() => conflict && finish(conflict, false)}>{t('project.importOverwrite')}</Button>
+          <Button variant="contained" onClick={() => conflict && finish(conflict, true)}>{t('project.importCopy')}</Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   )
 }

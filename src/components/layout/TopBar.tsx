@@ -7,7 +7,9 @@ import {
   Tooltip,
   Select,
   MenuItem,
+  useMediaQuery,
   type SelectChangeEvent,
+  type Theme,
 } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import Brightness4Icon from '@mui/icons-material/Brightness4'
@@ -28,7 +30,8 @@ const LANGUAGES: { code: AppLanguage; label: string; flag: string }[] = [
 
 export default function TopBar({ drawerWidth: _drawerWidth }: Props) {
   const { t } = useTranslation()
-  const { toggleSidebar, themeMode, toggleTheme, language, setLanguage } = useAppStore()
+  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
+  const { mobileNavOpen, setMobileNavOpen, toggleSidebar, themeMode, toggleTheme, language, setLanguage } = useAppStore()
 
   const handleLanguageChange = (e: SelectChangeEvent) => {
     setLanguage(e.target.value as AppLanguage)
@@ -46,8 +49,8 @@ export default function TopBar({ drawerWidth: _drawerWidth }: Props) {
         <IconButton
           color="inherit"
           edge="start"
-          onClick={toggleSidebar}
-          aria-label="toggle sidebar"
+          onClick={() => (isMobile ? setMobileNavOpen(!mobileNavOpen) : toggleSidebar())}
+          aria-label={t('nav.toggle')}
         >
           <MenuIcon />
         </IconButton>
@@ -62,6 +65,7 @@ export default function TopBar({ drawerWidth: _drawerWidth }: Props) {
             value={language}
             onChange={handleLanguageChange}
             size="small"
+            inputProps={{ 'aria-label': t('settings.language') }}
             variant="outlined"
             sx={{
               color: 'inherit',
@@ -80,7 +84,7 @@ export default function TopBar({ drawerWidth: _drawerWidth }: Props) {
 
           {/* Theme toggle */}
           <Tooltip title={themeMode === 'light' ? t('settings.themes.dark') : t('settings.themes.light')}>
-            <IconButton color="inherit" onClick={toggleTheme}>
+            <IconButton color="inherit" onClick={toggleTheme} aria-label={themeMode === 'light' ? t('settings.themes.dark') : t('settings.themes.light')}>
               {themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
             </IconButton>
           </Tooltip>

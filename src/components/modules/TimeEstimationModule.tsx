@@ -30,6 +30,8 @@ import {
   computeAutoHours, computeCosts, computeSmartEstimate, formatMoney, getPhaseHours, sumHours, PHASES, type PhaseHours,
 } from '@/utils/estimation'
 import SectionCard from '@/components/common/SectionCard'
+import EstimateDialog, { type EstimateProposal } from './EstimateDialog'
+import { AiEstimateError, fetchAiEstimate } from '@/utils/aiEstimate'
 import { useAppStore } from '@/store/appStore'
 
 interface Props {
@@ -40,40 +42,6 @@ interface Props {
   onChange: (v: TimeEstimation) => void
 }
 
-async function fetchClaudeEstimate(
-  apiKey: string,
-  mesh: MeshAssessment,
-  recad: RECadPostprocessing,
-  objectSpecs: ObjectSpec[]
-): Promise<PhaseHours | null> {
-  try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 300,
-        messages: [{
-          role: 'user',
-          content: `Estimate time in hours for a reverse engineering project. Object: ${objectSpecs.map((s) => s.name).join(', ') || 'unknown'}, complexity: ${mesh.geometryComplexity}, scanning: ${mesh.scanningMethod}, precision: ${mesh.precisionLevel}, CAD strategy: ${recad.strategy}. Reply with ONLY a JSON object: {"scanning": N, "meshProcessing": N, "cad": N, "preparation": N, "reporting": N, "management": N, "travel": 0, "inspection": 0}`,
-        }],
-      }),
-    })
-    if (!response.ok) return null
-    const data = await response.json()
-    const text = data.content?.[0]?.text ?? ''
-    const match = text.match(/\{[^}]+\}/)
-    if (!match) return null
-    return JSON.parse(match[0]) as PhaseHours
-  } catch {
-    return null
-  }
-}
-
 function withHours(te: TimeEstimation, hours: PhaseHours): Partial<TimeEstimation> {
   return Object.fromEntries(PHASES.map((p) => [p.entry, { ...(te[p.entry] as TimeEntry), hours: hours[p.key] }]))
 }
@@ -82,6 +50,7 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
   const { t, i18n } = useTranslation()
   const { anthropicApiKey } = useAppStore()
   const [estimating, setEstimating] = useState(false)
+  const [proposal, setProposal] = useState<EstimateProposal | null>(null)
 
   const set = <K extends keyof TimeEstimation>(key: K, val: TimeEstimation[K]) =>
     onChange({ ...value, [key]: val })
@@ -91,21 +60,19 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
 
   const autoHours = useMemo(() => computeAutoHours(mesh, recad), [mesh, recad])
 
-  const handleAiEstimate = async () => {
+  const handleEstimate = async () => {
+    const rules = { source: 'rules' as const, hours: computeSmartEstimate(mesh, recad, objectSpecs), reasoning: '' }
+    if (!anthropicApiKey) {
+      setProposal({ ...rules, error: null })
+      return
+    }
     setEstimating(true)
     try {
-      let estimate: PhaseHours | null = null
-
-      if (anthropicApiKey) {
-        estimate = await fetchClaudeEstimate(anthropicApiKey, mesh, recad, objectSpecs)
-      }
-
-      if (!estimate) {
-        estimate = computeSmartEstimate(mesh, recad, objectSpecs)
-      }
-
-      // Apply estimate to manual entries and switch to manual mode
-      onChange({ ...value, ...withHours(value, estimate), mode: 'manual' })
+      const { hours, reasoning } = await fetchAiEstimate(anthropicApiKey, i18n.language, mesh, recad, objectSpecs)
+      setProposal({ source: 'ai', hours, reasoning, error: null })
+    } catch (err) {
+      const kind = err instanceof AiEstimateError ? err.kind : 'unavailable'
+      setProposal({ ...rules, error: { kind, detail: err instanceof Error ? err.message : '' } })
     } finally {
       setEstimating(false)
     }
@@ -155,16 +122,16 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
                 {t('time.modes.manual')}
               </ToggleButton>
             </ToggleButtonGroup>
-            <Tooltip title={anthropicApiKey ? t('time.aiEstimate') : `${t('time.aiEstimate')} (${t('settings.title')} – API Key)`}>
+            <Tooltip title={t(anthropicApiKey ? 'estimate.hint.ai' : 'estimate.hint.rules')}>
               <span>
                 <Button
                   variant="outlined"
                   size="small"
                   startIcon={estimating ? <CircularProgress size={14} /> : <AutoFixHighIcon />}
-                  onClick={handleAiEstimate}
+                  onClick={handleEstimate}
                   disabled={estimating}
                 >
-                  {estimating ? t('time.estimating') : t('time.aiEstimate')}
+                  {estimating ? t('time.estimating') : t(anthropicApiKey ? 'time.aiEstimate' : 'estimate.button')}
                 </Button>
               </span>
             </Tooltip>
@@ -273,6 +240,16 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
           </Box>
         </Grid>
       </Grid>
+
+      <EstimateDialog
+        proposal={proposal}
+        current={hours}
+        onClose={() => setProposal(null)}
+        onApply={(estimate) => {
+          onChange({ ...value, ...withHours(value, estimate), mode: 'manual' })
+          setProposal(null)
+        }}
+      />
     </SectionCard>
   )
 }

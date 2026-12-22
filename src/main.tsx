@@ -7,6 +7,9 @@ import { useCompanyStore } from './store/companyStore'
 import { useTemplateStore } from './store/templateStore'
 import { waitForHydration } from './storage/hydration'
 import './i18n'
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/500.css'
+import '@fontsource/roboto/700.css'
 
 const root = ReactDOM.createRoot(document.getElementById('root')!)
 

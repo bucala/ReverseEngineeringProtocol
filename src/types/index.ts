@@ -245,71 +245,6 @@ export interface QualityChecklistItem {
   required: boolean
 }
 
-export interface QuoteVariant {
-  id: string
-  name: 'basic' | 'standard' | 'premium' | string
-  description: string
-  includedDeliverables: string[]
-  totalPrice: number
-  currency: TimeEstimation['currency']
-}
-
-export interface RateCardItem {
-  id: string
-  label: string
-  hourlyRate: number
-  currency: TimeEstimation['currency']
-}
-
-export interface ScanRiskAssessment {
-  score: number
-  level: 'low' | 'medium' | 'high' | 'critical'
-  warnings: string[]
-  recommendations: string[]
-  recommendedMethod: ScanningMethod
-}
-
-export interface MaterialKnowledge {
-  material: string
-  scanability: 'easy' | 'medium' | 'hard'
-  surfacePreparation: string
-  typicalToleranceMm: number | null
-  notes: string
-}
-
-export interface DeliveryManifestItem {
-  id: string
-  filename: string
-  type: 'mesh' | 'cad' | 'drawing' | 'inspection' | 'report' | 'other'
-  format: string
-  status: 'planned' | 'generated' | 'delivered'
-  checksum: string | null
-  notes: string
-}
-
-export interface CadCompatibilityNote {
-  id: string
-  cadSystem: CadSystem
-  recommendedFormats: CadOutputFormat[]
-  risk: 'low' | 'medium' | 'high'
-  note: string
-}
-
-export interface CapacityResource {
-  id: string
-  name: string
-  role: string
-  weeklyHours: number
-  unavailableDates: string[]
-}
-
-export interface ProjectKpiSnapshot {
-  estimatedRevenue: number
-  estimatedHours: number
-  marginPercent: number
-  overdueRisk: 'low' | 'medium' | 'high'
-}
-
 export interface CloudDeliveryTarget {
   provider: 'onedrive' | 'google_drive' | 'dropbox' | 's3' | 'nas' | 'other'
   targetPath: string
@@ -323,13 +258,6 @@ export interface BusinessIntegrationSettings {
   exportFormat: 'csv' | 'json' | 'xlsx'
 }
 
-export interface AiAssistanceSettings {
-  generateTechnicalSummary: boolean
-  checkConsistency: boolean
-  translateNotes: boolean
-  lastSummary: string
-}
-
 export interface ComplianceSettings {
   confidentiality: 'public' | 'internal' | 'confidential' | 'nda'
   watermark: string
@@ -337,29 +265,13 @@ export interface ComplianceSettings {
   invalidateSignaturesOnChange: boolean
 }
 
-export interface PlatformWorkflowSettings {
-  mobilePhotoMode: boolean
-  desktopSecureStorage: boolean
-  autoBackupPath: string
-}
-
 export interface AdvancedProjectFeatures {
   workflowStage: WorkflowStage
   approvals: ProjectApproval[]
   checklist: QualityChecklistItem[]
-  quoteVariants: QuoteVariant[]
-  rateCard: RateCardItem[]
-  scanRisk: ScanRiskAssessment
-  materialKnowledge: MaterialKnowledge[]
-  deliveryManifest: DeliveryManifestItem[]
-  cadCompatibility: CadCompatibilityNote[]
-  capacityResources: CapacityResource[]
-  kpiSnapshot: ProjectKpiSnapshot
   cloudDelivery: CloudDeliveryTarget
   businessIntegrations: BusinessIntegrationSettings
-  aiAssistance: AiAssistanceSettings
   compliance: ComplianceSettings
-  platformWorkflow: PlatformWorkflowSettings
 }
 
 export interface Project {

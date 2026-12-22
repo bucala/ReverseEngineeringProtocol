@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.8.0] – 2026-12-22 – AI odhad, mobil a posledný krok
+
+### Added
+- **Odhad hodín s náhľadom**: tabuľka „teraz / návrh“ a zdôvodnenie. Hodiny sa prepíšu až po potvrdení.
+- **Prehľad projektov**: hľadanie (aj bez diakritiky), filter stavu, zoradenie, duplikovanie a vymazanie.
+- **Kontrola a schválenie** (krok 9): zaškrtávací zoznam s vlastnými položkami, záznamy schválení, cenové varianty z reálnych hodín, rady k rizikám, vodoznak do PDF.
+- Voľba zapamätať API kľúč v zariadení (predvolene vypnutá).
+
+### Changed
+- AI odhad používa oficiálne `@anthropic-ai/sdk` a model Claude Haiku 5.5. Odosielajú sa iba technické parametre, nie názvy ani firmy.
+- Písmo Roboto je súčasťou aplikácie; nič sa nenačítava z Google Fonts.
+- Menej používané akcie projektu sú v ponuke „⋮“; kroky sa dajú ovládať klávesnicou.
+- Systémové okná `alert`/`confirm` nahradili dialógy aplikácie.
+
+### Removed
+- Prepínače a karty, ktoré nič nerobili: AI zhrnutie a preklad, KPI, kapacity, manifest, desktop úložisko, mobilný foto režim.
+
+### Fixed
+- AI odhad v prehliadači nikdy nefungoval (chýbala hlavička) a chybu zamlčal.
+- Na telefóne obsah pretekal cez okraj a menu zakrývalo stránku.
+- Chýbajúca ikona stránky; slovenské a anglické texty mimo prekladov.
+
+---
+
 ## [1.7.0] – 2026-12-22 – Podpisy
 
 ### Added

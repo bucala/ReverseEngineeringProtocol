@@ -8,7 +8,8 @@
     "newProject": "New Project",
     "projects": "Projects",
     "companyProfiles": "Company Profiles",
-    "settings": "Settings"
+    "settings": "Settings",
+    "toggle": "Show or hide menu"
   },
   "common": {
     "save": "Save",
@@ -66,7 +67,14 @@
     "deleteProject": "Delete Project",
     "deleteConfirm": "Are you sure you want to delete this project? This action cannot be undone.",
     "noProjects": "No projects yet. Create a new project to get started.",
-    "importOverwriteConfirm": "Project already exists. Do you want to overwrite it? Cancel = import as a copy."
+    "duplicate": "Duplicate",
+    "moreActions": "More actions",
+    "step": "Step {{current}} of {{total}}",
+    "importExists": "Project already exists",
+    "importExistsText": "The project “{{name}}” is already in the app. Overwriting it loses its current content.",
+    "importOverwrite": "Overwrite",
+    "importCopy": "Import as copy",
+    "copySuffix": "copy"
   },
   "company": {
     "title": "Company Profile",
@@ -92,7 +100,8 @@
     "editProfile": "Edit Profile",
     "deleteProfile": "Delete Profile",
     "setAsDefault": "Set as Default Contractor",
-    "noProfiles": "No company profiles found."
+    "noProfiles": "No company profiles found.",
+    "importFailed": "Importing profiles failed."
   },
   "object": {
     "title": "Object Specification",
@@ -186,7 +195,8 @@
     "hasUndercutFeatures": "Undercut Features",
     "hasInternalFeatures": "Internal Features (cavities, channels)",
     "estimatedScanningHours": "Estimated Scanning Time (h)",
-    "notes": "Scanning Notes"
+    "notes": "Scanning Notes",
+    "surfacePrepPlaceholder": "e.g. matting spray, powder…"
   },
   "meshProcessing": {
     "title": "Mesh Processing Tasks",
@@ -346,7 +356,10 @@
     },
     "defaultRealizator": "Default Contractor",
     "anthropicApiKey": "Anthropic API Key",
-    "anthropicApiKeyHint": "Optional: for AI time estimation using Claude"
+    "anthropicApiKeyHint": "Optional: hour estimates by Claude. Calls are billed to your Anthropic account.",
+    "showApiKey": "Show or hide key",
+    "rememberApiKey": "Remember key on this device",
+    "rememberApiKeyHint": "The key is stored unencrypted in the browser. Do not use on a shared computer."
   },
   "dashboard": {
     "recentProjects": "Recent Projects",
@@ -354,8 +367,20 @@
     "stats": {
       "total": "Total Projects",
       "draft": "Drafts",
-      "completed": "Completed"
-    }
+      "completed": "Completed",
+      "active": "Active"
+    },
+    "search": "Search title, number, company or part",
+    "allStatuses": "All",
+    "sort": "Sort by",
+    "sorts": {
+      "updated": "last updated",
+      "number": "protocol number",
+      "title": "title",
+      "deadline": "deadline"
+    },
+    "noMatch": "Nothing matches the search.",
+    "actionsFor": "Actions: {{name}}"
   },
   "template": {
     "manage": "Templates",
@@ -368,7 +393,8 @@
     "noTemplates": "No templates",
     "confirmApply": "This will overwrite project settings with the template configuration. Continue?",
     "deleted": "Template deleted",
-    "saved": "Template saved"
+    "saved": "Template saved",
+    "confirmDelete": "The template will be permanently deleted."
   },
   "signature": {
     "title": "Sign protocol",
@@ -410,41 +436,12 @@
     "pastDeadline": "Schedule exceeds the delivery deadline"
   },
   "advanced": {
-    "title": "Advanced features",
-    "roadmapTitle": "Advanced roadmap features",
-    "roadmapSubtitle": "Workflow, quotes, risk scoring, delivery, integrations, AI and compliance",
-    "lifecycleApprovals": "1. Lifecycle & approvals",
+    "title": "Review and approval",
     "workflowStage": "Workflow stage",
-    "approvalRecords": "Approval records",
-    "checklistCompletion": "Checklist completion",
-    "quotesRateCards": "2. Quotes & rate cards",
-    "rateCardEntries": "Rate card entries",
-    "estimatedHours": "Estimated hours",
-    "scanRiskRecommendation": "3. Scan risk & method recommendation",
+    "scanRiskRecommendation": "Scanning risk",
     "recommendedMethod": "Recommended method",
-    "cadReDelivery": "4. CAD, RE software & delivery manifest",
-    "reSoftwareSelected": "RE software selected",
-    "manifestItems": "Manifest items",
-    "cadCompatibilityNotes": "CAD compatibility notes",
-    "reSoftwareSupport": "Supports Geomagic Design X, QUICKSURFACE, PolyWorks, Rhino and Rhino + Meshsurface in the RE/CAD step.",
-    "capacityKpiReporting": "5. Capacity, KPI & reporting",
-    "resources": "Resources",
-    "revenue": "Revenue",
-    "margin": "Margin",
-    "overdueRisk": "Overdue risk",
-    "cloudIntegrations": "6. Cloud, CRM/accounting & CAD/PDM integrations",
-    "cloudTargetPath": "Cloud target path",
-    "accounting": "Accounting",
-    "aiAssistedWork": "7. AI assisted protocol work",
-    "generateTechnicalSummary": "Generate technical summary",
-    "checkProjectConsistency": "Check project consistency",
-    "translateNotes": "Translate notes",
-    "securityCompliance": "8. Security, compliance, mobile & desktop",
     "confidentiality": "Confidentiality",
     "lockAfterSignature": "Lock after signature",
-    "mobilePhotoMode": "Mobile photo mode",
-    "desktopSecureStorage": "Desktop secure storage",
-    "centralizedSummary": "This module centralizes all 12 proposed roadmap areas as structured project data: lifecycle, quotes, scan intelligence, CAD/delivery, media, planning, reporting, integrations, AI, compliance, revisions and mobile/desktop workflows.",
     "workflowStages": {
       "draft": "Draft",
       "ready_for_review": "Ready for review",
@@ -474,7 +471,57 @@
       "confidential": "confidential",
       "nda": "NDA"
     },
-    "invalidateSignaturesOnChange": "Remove signatures when content changes"
+    "invalidateSignaturesOnChange": "Remove signatures when content changes",
+    "subtitle": "Checklist, approvals, risks, price options and document protection",
+    "checklist": "Checklist",
+    "newChecklistItem": "New item",
+    "checklistItems": {
+      "project-basic": "Project header is complete",
+      "object-basic": "Object and dimensions are documented",
+      "mesh-risk": "Scanning risks are reviewed",
+      "recad-output": "RE software and CAD outputs are selected",
+      "deliverables-deadline": "Deliverables and deadline are confirmed"
+    },
+    "approvals": "Approvals",
+    "role": "Role",
+    "roles": {
+      "internal_reviewer": "internal reviewer",
+      "quality": "quality",
+      "client": "client"
+    },
+    "approverName": "Name",
+    "comment": "Comment",
+    "approve": "Approve",
+    "reject": "Reject",
+    "decisions": {
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "pending": "Pending"
+    },
+    "noRisks": "No particular risks based on the entered data.",
+    "riskAdvice": {
+      "difficultSurface": "Plan a matting spray or surface preparation.",
+      "complexGeometry": "Add a time buffer for scanning and CAD.",
+      "hiddenGeometry": "Consider CT scanning or sectioning the part.",
+      "thinWalls": "Support the part, clamping may deform it.",
+      "tightTolerance": "Use a metrology workflow and a calibrated device."
+    },
+    "quoteVariants": "Price options",
+    "scope": "Scope",
+    "variants": {
+      "mesh": "Scan and mesh, no CAD",
+      "cad": "Scan, mesh and CAD, no inspection",
+      "full": "Full scope"
+    },
+    "variantsHint": "Calculated from the hours and rates in the cost step. Not printed in the PDF.",
+    "documentProtection": "Document protection",
+    "watermark": "PDF watermark",
+    "watermarkHint": "For example DRAFT or COPY. Empty = no watermark.",
+    "references": "References to other systems",
+    "filesLocation": "Where the files are stored",
+    "crmReference": "CRM record",
+    "accountingReference": "Accounting record",
+    "referencesHint": "For your notes only. The app does not send anything anywhere."
   },
   "storage": {
     "status": {
@@ -556,5 +603,28 @@
     "invalidContent": "The file was opened but its content is not valid.",
     "tooLarge": "The file is too large (max 300 MB).",
     "unknown": "The file could not be processed."
+  },
+  "estimate": {
+    "button": "Estimate hours",
+    "title": {
+      "ai": "Estimate by Claude",
+      "rules": "Estimate by the app's rules"
+    },
+    "current": "Current (h)",
+    "proposed": "Proposed (h)",
+    "apply": "Use proposal",
+    "fallback": "Below is an estimate by the app's rules.",
+    "hint": {
+      "ai": "Sends only technical parameters to Anthropic: material, dimensions, scanning and CAD. No names, companies or photos.",
+      "rules": "Calculated in the app. Add an API key in Settings for an estimate by Claude."
+    },
+    "errors": {
+      "auth": "The API key is invalid or lacks permission. Check it in Settings.",
+      "rateLimit": "Rate limit reached. Try again in a while.",
+      "network": "Claude cannot be reached. Check your internet connection.",
+      "unavailable": "The Claude service is not responding at the moment.",
+      "badRequest": "Claude rejected the request.",
+      "badAnswer": "Claude returned an unusable answer."
+    }
   }
 }

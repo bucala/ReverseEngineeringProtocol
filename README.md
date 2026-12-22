@@ -40,7 +40,7 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 6. **Špecifikácia odovzdávky** – mesh formáty (STL/OBJ/PLY/E57/FBX/3MF), CAD formáty, 2D dokumentácia (PDF/DXF/DWG/TIFF), inšpekčné protokoly (5 typov), termín, doručenie
 7. **Natívne CAD prostredie** – požiadavky zákazníka na CAD systém (8 systémov), verziu, štandard kótovania, feature tree, parametrické väzby, plechové diely, šablóny
 8. **Časová os** – Ganttov diagram fáz od dátumu začiatku
-9. **Pokročilé funkcie** – fáza workflow, riziko skenovania, dôvernosť
+9. **Kontrola a schválenie** – kontrolný zoznam, schválenia, riziko skenovania, cenové varianty, dôvernosť a vodoznak
 
 ### Profily spoločností
 - Správa profilov realizátorov a žiadateľov
@@ -55,6 +55,10 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 - Šablóny projektov
 - Podpis oboch strán v aplikácii s uzamknutím obsahu (obrázok podpisu, nie kvalifikovaný elektronický podpis)
 - Zašifrovaná záloha všetkých údajov (`.rebackup`)
+
+### Odhad hodín
+
+Tlačidlo odhadu v kroku 5 navrhne hodiny pre všetky fázy a pred prepísaním ukáže porovnanie. Bez API kľúča počíta aplikácia podľa vlastných pravidiel. S Anthropic API kľúčom (Nastavenia) odhaduje Claude; odosiela sa iba materiál, rozmery a parametre skenovania a CAD, nie názvy, firmy, poznámky ani fotografie. Volania sa účtujú na váš účet Anthropic.
 
 ### Generovanie PDF protokolu
 - Profesionálny HTML/PDF dokument s hlavičkou firmy

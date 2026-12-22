@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
@@ -82,7 +83,7 @@ function copyProject(project: Project, protocolNumber: string, action: string): 
     ...project,
     id: uuidv4(),
     protocolNumber,
-    title: project.title ? `${project.title} (copy)` : project.title,
+    title: project.title ? `${project.title} (${i18n.t('project.copySuffix')})` : project.title,
     status: 'draft',
     createdAt: now,
     updatedAt: now,
