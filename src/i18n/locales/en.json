@@ -371,12 +371,22 @@
     "saved": "Template saved"
   },
   "signature": {
-    "title": "Electronic Signature",
+    "title": "Sign protocol",
     "realizator": "Contractor Signature",
     "ziadatel": "Client Signature",
     "clear": "Clear",
     "save": "Save Signatures",
-    "sign": "Sign Protocol"
+    "sign": "Sign Protocol",
+    "signerName": "Name of signatory",
+    "signedBy": "{{name}}, {{date}}",
+    "willLock": "After signing, the protocol content is locked. The other party can sign later. This is an image of a signature, not a qualified electronic signature (eIDAS).",
+    "graphicOnly": "This is an image of a signature, not a qualified electronic signature (eIDAS).",
+    "unlock": "Remove signatures",
+    "unlockConfirm": "The signatures of both parties will be removed and the protocol can be edited. The signed version stays in history.",
+    "stateLocked": "Signed version {{version}} – content is locked.",
+    "stateInvalidates": "Signed version {{version}}. Changing the content removes the signatures.",
+    "stateSigned": "Signed version {{version}}.",
+    "stateModified": "The content changed after signing. The signatures belong to version {{version}}; the PDF will say so."
   },
   "gantt": {
     "title": "Project Timeline",
@@ -463,7 +473,8 @@
       "internal": "internal",
       "confidential": "confidential",
       "nda": "NDA"
-    }
+    },
+    "invalidateSignaturesOnChange": "Remove signatures when content changes"
   },
   "storage": {
     "status": {
@@ -493,7 +504,8 @@
       "beforeRestore": "State before restore",
       "beforeTemplate": "State before applying a template",
       "completed": "Project completed",
-      "signed": "Protocol signed"
+      "signed": "Protocol signed",
+      "beforeUnlock": "State before removing signatures"
     },
     "actions": {
       "created": "Project created",
@@ -502,7 +514,10 @@
       "restored": "Version restored",
       "imported": "Imported",
       "imported_copy": "Imported as copy",
-      "duplicated": "Copy of project"
+      "duplicated": "Copy of project",
+      "signed": "Signed",
+      "signaturesRemoved": "Signatures removed",
+      "signaturesInvalidated": "Signatures removed by a content change"
     },
     "fields": {
       "title": "title",

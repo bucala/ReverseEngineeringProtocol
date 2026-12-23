@@ -371,12 +371,22 @@
     "saved": "Vorlage gespeichert"
   },
   "signature": {
-    "title": "Elektronische Unterschrift",
+    "title": "Protokoll unterschreiben",
     "realizator": "Unterschrift des Auftragnehmers",
     "ziadatel": "Unterschrift des Auftraggebers",
     "clear": "Löschen",
     "save": "Unterschriften speichern",
-    "sign": "Protokoll unterzeichnen"
+    "sign": "Protokoll unterzeichnen",
+    "signerName": "Name des Unterzeichners",
+    "signedBy": "{{name}}, {{date}}",
+    "willLock": "Nach der Unterschrift wird der Inhalt gesperrt. Die andere Partei kann später unterschreiben. Dies ist ein Bild der Unterschrift, keine qualifizierte elektronische Signatur (eIDAS).",
+    "graphicOnly": "Dies ist ein Bild der Unterschrift, keine qualifizierte elektronische Signatur (eIDAS).",
+    "unlock": "Unterschriften entfernen",
+    "unlockConfirm": "Die Unterschriften beider Parteien werden entfernt und das Protokoll kann bearbeitet werden. Die unterschriebene Version bleibt im Verlauf.",
+    "stateLocked": "Unterschriebene Version {{version}} – Inhalt ist gesperrt.",
+    "stateInvalidates": "Unterschriebene Version {{version}}. Eine Inhaltsänderung entfernt die Unterschriften.",
+    "stateSigned": "Unterschriebene Version {{version}}.",
+    "stateModified": "Der Inhalt wurde nach der Unterschrift geändert. Die Unterschriften gehören zu Version {{version}}; das PDF weist darauf hin."
   },
   "gantt": {
     "title": "Projektzeitplan",
@@ -463,7 +473,8 @@
       "internal": "intern",
       "confidential": "vertraulich",
       "nda": "NDA"
-    }
+    },
+    "invalidateSignaturesOnChange": "Unterschriften bei Inhaltsänderung entfernen"
   },
   "storage": {
     "status": {
@@ -493,7 +504,8 @@
       "beforeRestore": "Stand vor Wiederherstellung",
       "beforeTemplate": "Stand vor Anwendung der Vorlage",
       "completed": "Projekt abgeschlossen",
-      "signed": "Protokoll unterschrieben"
+      "signed": "Protokoll unterschrieben",
+      "beforeUnlock": "Stand vor Entfernen der Unterschriften"
     },
     "actions": {
       "created": "Projekt erstellt",
@@ -502,7 +514,10 @@
       "restored": "Version wiederhergestellt",
       "imported": "Importiert",
       "imported_copy": "Als Kopie importiert",
-      "duplicated": "Kopie des Projekts"
+      "duplicated": "Kopie des Projekts",
+      "signed": "Unterschrieben",
+      "signaturesRemoved": "Unterschriften entfernt",
+      "signaturesInvalidated": "Unterschriften durch Inhaltsänderung entfernt"
     },
     "fields": {
       "title": "Titel",

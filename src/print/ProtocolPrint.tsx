@@ -356,9 +356,14 @@ export default function ProtocolPrint({ project, language, t, qrDataUrl }: Proto
       <div className="signatures">
         <div className="signatures-title">{t('signatures')}</div>
         <div className="sig-table">
-          <SignatureBlock title={t('realizatorSig')} company={realizator} signature={project.realizatorSignature} signedAt={date(project.signedAt)} t={t} />
-          <SignatureBlock title={t('ziadatelSig')} company={ziadatel} signature={project.ziadatelSignature} signedAt={date(project.signedAt)} t={t} />
+          <SignatureBlock title={t('realizatorSig')} company={realizator} signature={project.realizatorSignature} signerName={project.realizatorSignerName} signedAt={date(project.realizatorSignedAt)} t={t} />
+          <SignatureBlock title={t('ziadatelSig')} company={ziadatel} signature={project.ziadatelSignature} signerName={project.ziadatelSignerName} signedAt={date(project.ziadatelSignedAt)} t={t} />
         </div>
+        {project.modifiedAfterSigning && (
+          <p style={{ marginTop: 8, color: '#B71C1C', fontWeight: 'bold' }}>
+            {t('modifiedAfterSigning')} {project.signedVersion !== null && `(${t('version')} ${project.signedVersion})`}
+          </p>
+        )}
       </div>
     </div>
   )

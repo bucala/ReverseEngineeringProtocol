@@ -8,6 +8,7 @@ import type {
   NativeCadSpec,
   AdvancedProjectFeatures,
 } from '@/types'
+import { NO_SIGNATURES } from './signatures'
 import { v4 as uuidv4 } from 'uuid'
 
 export const defaultMeshAssessment = (): MeshAssessment => ({
@@ -163,9 +164,7 @@ export const createDefaultProject = (protocolNumber?: string): Project => {
     deliverables: defaultDeliverables(),
     nativeCadSpec: defaultNativeCadSpec(),
     internalNotes: '',
-    realizatorSignature: null,
-    ziadatelSignature: null,
-    signedAt: null,
+    ...NO_SIGNATURES,
     startDate: null,
     daysOff: [],
     version: 1,

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0] – 2026-12-22 – Podpisy
+
+### Added
+- **Uzamknutie po podpise** naozaj funguje: obsah sa nedá zmeniť, kým sa podpisy nezrušia. Stav projektu a interné poznámky ostávajú upraviteľné.
+- Pri vypnutom zámku zmena obsahu podpisy zruší (nové nastavenie), alebo sa v PDF vytlačí upozornenie, že dokument bol po podpise zmenený.
+- Meno podpisujúceho a samostatný dátum podpisu pre každú stranu.
+- Podpísaná verzia ostáva v histórii a dá sa obnoviť.
+
+### Fixed
+- Podpis jednej strany zmazal podpis druhej; uloženie prázdneho poľa zmazalo oba.
+- Čiara podpisu bola posunutá oproti peru a orezaná.
+
+---
+
 ## [1.6.0] – 2026-12-22 – PDF a výpočty
 
 ### Added

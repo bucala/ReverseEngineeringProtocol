@@ -17,6 +17,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { useTranslation } from 'react-i18next'
 import type { AdvancedProjectFeatures, Project, ScanRiskAssessment, ScanningMethod } from '@/types'
 import { getPhaseHours, sumHours } from '@/utils/estimation'
+import { isLocked } from '@/store/signatures'
 import SectionCard from '@/components/common/SectionCard'
 
 interface Props {
@@ -83,6 +84,7 @@ function calculateRisk(project: Project): ScanRiskAssessment {
 export default function AdvancedFeaturesModule({ project, onChange }: Props) {
   const { t } = useTranslation()
   const features = project.advancedFeatures
+  const locked = isLocked(project)
   const calculatedRisk = useMemo(() => calculateRisk(project), [project])
   const hours = sumHours(getPhaseHours(project))
 
@@ -229,6 +231,7 @@ export default function AdvancedFeaturesModule({ project, onChange }: Props) {
               <Typography variant="subtitle1" fontWeight={700}>{t('advanced.securityCompliance')}</Typography>
               <TextField
                 select
+                disabled={locked}
                 label={t('advanced.confidentiality')}
                 value={features.compliance.confidentiality}
                 onChange={(e) => updateCompliance({ confidentiality: e.target.value as AdvancedProjectFeatures['compliance']['confidentiality'] })}
@@ -239,7 +242,8 @@ export default function AdvancedFeaturesModule({ project, onChange }: Props) {
               </TextField>
               <Divider sx={{ my: 1.5 }} />
               <Stack>
-                <FormControlLabel control={<Switch checked={features.compliance.lockAfterSignature} onChange={(e) => updateCompliance({ lockAfterSignature: e.target.checked })} />} label={t('advanced.lockAfterSignature')} />
+                <FormControlLabel disabled={locked} control={<Switch checked={features.compliance.lockAfterSignature} onChange={(e) => updateCompliance({ lockAfterSignature: e.target.checked })} />} label={t('advanced.lockAfterSignature')} />
+                <FormControlLabel disabled={locked || features.compliance.lockAfterSignature} control={<Switch checked={features.compliance.invalidateSignaturesOnChange} onChange={(e) => updateCompliance({ invalidateSignaturesOnChange: e.target.checked })} />} label={t('advanced.invalidateSignaturesOnChange')} />
                 <FormControlLabel control={<Switch checked={features.platformWorkflow.mobilePhotoMode} onChange={(e) => updatePlatform({ mobilePhotoMode: e.target.checked })} />} label={t('advanced.mobilePhotoMode')} />
                 <FormControlLabel control={<Switch checked={features.platformWorkflow.desktopSecureStorage} onChange={(e) => updatePlatform({ desktopSecureStorage: e.target.checked })} />} label={t('advanced.desktopSecureStorage')} />
               </Stack>

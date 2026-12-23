@@ -53,6 +53,7 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 - Export/import projektov (`.reproj` formát, AES-256-GCM šifrovanie)
 - Verzie projektu s možnosťou obnovy a denník zmien
 - Šablóny projektov
+- Podpis oboch strán v aplikácii s uzamknutím obsahu (obrázok podpisu, nie kvalifikovaný elektronický podpis)
 - Zašifrovaná záloha všetkých údajov (`.rebackup`)
 
 ### Generovanie PDF protokolu
