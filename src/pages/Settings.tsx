@@ -21,6 +21,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/appStore'
+import BackupCard from '@/components/settings/BackupCard'
 import type { AppLanguage, AppThemeMode } from '@/types'
 
 export default function Settings() {
@@ -90,6 +91,8 @@ export default function Settings() {
           />
         </CardContent>
       </Card>
+
+      <BackupCard />
     </Box>
   )
 }

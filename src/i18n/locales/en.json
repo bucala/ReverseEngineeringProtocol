@@ -60,7 +60,7 @@
       "archived": "Archived"
     },
     "newProject": "New Project",
-    "saveProject": "Save Project",
+    "saveProject": "Save version",
     "exportProject": "Export Project (.reproj)",
     "importProject": "Import Project (.reproj)",
     "deleteProject": "Delete Project",
@@ -113,11 +113,12 @@
     "addObject": "Add object / part / assembly",
     "objectIndex": "Object {{n}}",
     "model3D": "3D Model",
-    "uploadModel": "Upload 3D Model (STL / OBJ)",
+    "uploadModel": "Upload 3D model (STL / OBJ, max 50 MB)",
     "removeModel": "Remove 3D Model",
-    "modelTooBig": "File is too large (max 15 MB)",
-    "imageTooBig": "Image is too large (max. 8 MB).",
-    "imageLimitReached": "Image limit reached for this object."
+    "modelTooBig": "File is too large (max 50 MB)",
+    "imageTooBig": "Image is too large (max 40 MB).",
+    "imageLimitReached": "Image limit reached for this object.",
+    "imageUnreadable": "Image {{name}} cannot be opened. Use JPG, PNG or WebP."
   },
   "rePurpose": {
     "title": "Purpose of Reverse Engineering",
@@ -324,7 +325,6 @@
     "passwordMismatch": "Passwords do not match",
     "passwordTooShort": "Password must be at least 8 characters",
     "decryptPassword": "Decryption Password",
-    "incorrectPassword": "Incorrect password or corrupted file",
     "encryptionInfo": "The file will be encrypted with AES-256-GCM"
   },
   "settings": {
@@ -450,5 +450,81 @@
       "confidential": "confidential",
       "nda": "NDA"
     }
+  },
+  "storage": {
+    "status": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "error": "Not saved"
+    },
+    "quota": "Changes were not saved: browser storage is full. Remove unneeded projects or 3D models and try again.",
+    "saveFailed": "Changes could not be saved. Keep the app open and try again.",
+    "retry": "Try again",
+    "reload": "Reload",
+    "loadFailedTitle": "Saved data could not be loaded",
+    "loadFailedText": "Your data has not been changed. Close other tabs with the app and reload the page. Private mode in some browsers does not support storage.",
+    "screenFailed": "This screen could not be displayed. Your data is still saved."
+  },
+  "history": {
+    "title": "History",
+    "versions": "Versions",
+    "log": "Change log",
+    "hint": "Changes are saved continuously. Use “Save version” to create a version you can return to.",
+    "restore": "Restore",
+    "restoreConfirm": "Restore version {{version}}? The current state will first be saved as a new version.",
+    "summaries": {
+      "created": "Project created",
+      "imported": "Imported older version",
+      "manual": "Saved version",
+      "beforeRestore": "State before restore",
+      "beforeTemplate": "State before applying a template",
+      "completed": "Project completed",
+      "signed": "Protocol signed"
+    },
+    "actions": {
+      "created": "Project created",
+      "updated": "Edited",
+      "version": "Version saved",
+      "restored": "Version restored",
+      "imported": "Imported",
+      "imported_copy": "Imported as copy",
+      "duplicated": "Copy of project"
+    },
+    "fields": {
+      "title": "title",
+      "protocolNumber": "protocol number",
+      "status": "status",
+      "internalNotes": "internal notes",
+      "realizator": "contractor",
+      "ziadatel": "client",
+      "objectSpecs": "objects",
+      "meshAssessment": "scanning",
+      "reCadPostprocessing": "RE and CAD",
+      "timeEstimation": "cost estimate",
+      "deliverables": "deliverables",
+      "nativeCadSpec": "native CAD",
+      "startDate": "schedule",
+      "advancedFeatures": "advanced features",
+      "realizatorSignature": "contractor signature",
+      "ziadatelSignature": "client signature"
+    }
+  },
+  "backup": {
+    "title": "Data backup",
+    "description": "Projects are stored only in this browser. Keep an encrypted file with all projects, companies and templates in a safe place.",
+    "password": "Backup password",
+    "passwordHint": "At least 8 characters. The backup cannot be opened without it.",
+    "create": "Download backup",
+    "restore": "Restore from file",
+    "created": "Backup created.",
+    "restored": "Restored: {{added}} new projects, {{updated}} updated, {{skipped}} kept (the app has the same or a newer version)."
+  },
+  "fileError": {
+    "notOurFile": "This is not a RevEng Protocol Manager file.",
+    "unsupportedVersion": "The file was created by a newer version of the app. Update the app.",
+    "wrongPassword": "Incorrect password or corrupted file",
+    "invalidContent": "The file was opened but its content is not valid.",
+    "tooLarge": "The file is too large (max 300 MB).",
+    "unknown": "The file could not be processed."
   }
 }

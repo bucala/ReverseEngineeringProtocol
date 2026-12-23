@@ -21,7 +21,9 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useProjectStore } from '@/store/projectStore'
+import { useCompanyStore } from '@/store/companyStore'
 import { importReproj } from '@/utils/fileFormat'
+import { fileErrorKey } from '@/utils/fileError'
 
 interface Props {
   open: boolean
@@ -57,17 +59,21 @@ export default function ImportDialog({ open, onClose }: Props) {
       const conflict = projects.some((p) => p.id === payload.project.id)
       const asCopy = conflict && !window.confirm(t('project.importOverwriteConfirm'))
       const imported = importProject(payload.project, { asCopy })
-      handleClose()
+      useCompanyStore.getState().addMissingProfiles(payload.companyProfiles)
+      resetAndClose()
       navigate(`/projects/${imported.id}`)
-    } catch {
-      setError(t('security.incorrectPassword'))
+    } catch (err) {
+      setError(t(fileErrorKey(err)))
     } finally {
       setLoading(false)
     }
   }
 
   const handleClose = () => {
-    if (loading) return
+    if (!loading) resetAndClose()
+  }
+
+  const resetAndClose = () => {
     setFile(null)
     setPassword('')
     setError(null)

@@ -1,6 +1,73 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.0] – 2026-12-22 – Bezpečnosť údajov
+
+### Added
+- **Obnova verzií**: „Uložiť verziu“ vytvorí snímku projektu, ku ktorej sa dá v dialógu „História“ vrátiť. Aktuálny stav sa pred obnovením uloží.
+- **Zašifrovaná záloha** všetkých projektov, firiem a šablón (Nastavenia). Obnova nikdy neprepíše novšie údaje.
+- **Stav ukladania**: aplikácia hlási „Uložené“ až po skutočnom zápise. Pri plnom úložisku upozorní a ponúkne opakovanie.
+- Predvolený realizátor sa doplní do nového projektu.
+- Jednotkové testy (`npm test`).
+
+### Changed
+- **Úložisko IndexedDB** namiesto `localStorage` (limit cca 5 MB). Existujúce údaje sa prenesú automaticky pri prvom spustení.
+- Fotografie sa pred uložením zmenšia na najviac 1600 px; 3D modely môžu mať do 50 MB.
+- Export `.reproj` obsahuje iba realizátora a žiadateľa daného projektu, nie celý adresár firiem.
+
+### Fixed
+- Fotografie sa pri prekročení limitu potichu strácali.
+- Staršie projekty a šablóny bez novších polí zhodili aplikáciu na bielu obrazovku.
+- Každé stlačenie klávesu vytváralo novú verziu a záznam v denníku.
+- Import `.reproj` zahadzoval profily firiem a každú chybu hlásil ako nesprávne heslo.
+- „Nový projekt“ v bočnom menu otváral posledný projekt.
+- Opakovaný import firiem vytváral duplicity; nahradenie zoznamu ponechalo neexistujúceho predvoleného realizátora.
+- 3D prehliadač neuvoľňoval pamäť grafickej karty a OBJ modely mimo počiatku súradníc boli mimo záberu.
+
+---
+
+## [1.4.0] – 2026-06-29
+
+### Added
+- Step 9 (advanced features), RE software selection, scan risk score, project versions and change log
+- Validation of imported files, localised values in the PDF protocol, lazily loaded pages
+
+---
+
+## [1.3.0] – 2026-06-17
+
+### Added
+- **Object photos in PDF protocol (Section 1)**: Each `ObjectSpec.images[]` renders as a 4-column photo grid below the object info table; hidden when no photos are present.
+- **Gantt timeline in PDF protocol (Section 7)**: New section with colour-coded bar chart for all 8 project phases (preparation → travel). Bar widths are proportional to hours. If `project.startDate` is set, sequential start/end date columns are shown per phase (8 h = 1 workday).
+- **OBJ format in 3D viewer**: `ModelViewer3D` now loads `.obj` files with `OBJLoader` (previously showed a placeholder wireframe cube).
+- **i18n**: All new Gantt/photo labels added to SK / EN / DE inline translations in `ProtocolPrint` and to i18next locale files.
+
+### Fixed
+- **Company profiles import**: `importCompanyProfiles` now accepts three formats — plain array, `{ profiles: [] }`, and the full `{ version, exportedAt, profiles: [] }` wrapper. Previously only the exact wrapped format was accepted, causing "Chyba: invalid file" on valid exports.
+- **Import error message**: `CompanyProfiles` page now shows the actual error message on import failure instead of a generic "invalid file" string.
+
+---
+
+## [1.2.0] – 2026-06-17
+
+### Added
+- **3D model viewer** (`ModelViewer3D`): interactive Three.js viewer with OrbitControls, STL support, ambient + directional lighting; embedded in `ObjectSpecModule`.
+- **QR code on PDF protocol**: `qrcode` package generates a QR from the protocol number; rendered top-right of the print header.
+- **Project templates** (`TemplateDialog`, `templateStore`): save any project as a reusable template; load from the dashboard to pre-fill a new project.
+- **Digital e-signature** (`SignatureDialog`): `signature_pad` canvas for realizator and žiadateľ; signatures stored as base64 PNG and rendered in the PDF signatures section.
+- **AI time estimation**: Anthropic Claude API integration in `TimeEstimationModule`; estimates all 8 phase entries from object spec + scanning context; requires API key in Settings.
+- **Gantt timeline step** (step 8): `GanttModule` renders a horizontal waterfall chart with phase colours, hours, workday counts, and date offsets from `project.startDate`.
+- **Multi-object spec**: `objectSpecs: ObjectSpec[]` array replaces single `objectSpec`; `ObjectSpecModule` renders an accordion per object with Add / Remove controls; PDF Section 1 iterates all specs.
+- **Compact dashboard**: card layout, status chips, last-updated date, direct Edit / Print actions per project row.
+- **Object photo upload**: drag-and-drop image upload per `ObjectSpec` with thumbnail preview and description field.
+- **CAD formats & 2D documentation moved to Native CAD step**: sections now appear conditionally inside the Native CAD module when `nativeCadSpec.required` is true.
+
+### Fixed
+- **Deadline field**: changed from year-only `type="number"` input to a full calendar date picker (`type="date"`) with `InputLabelProps={{ shrink: true }}`.
+- **Slider label clipping**: added `pt: 3` to the wrapping Box in `MeshAssessmentModule` so `valueLabelDisplay="on"` bubbles are not clipped at the top of the container.
+
+---
+
+## [1.1.1] – 2026-06-17
 
 ### Fixed
 - **Text selection**: Disabled text/UI selection globally via CSS (`user-select: none`) to prevent accidental text highlighting on app controls; inputs and textareas retain normal text selection

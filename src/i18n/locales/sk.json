@@ -60,7 +60,7 @@
       "archived": "Archivované"
     },
     "newProject": "Nový projekt",
-    "saveProject": "Uložiť projekt",
+    "saveProject": "Uložiť verziu",
     "exportProject": "Exportovať projekt (.reproj)",
     "importProject": "Importovať projekt (.reproj)",
     "deleteProject": "Vymazať projekt",
@@ -113,11 +113,12 @@
     "addObject": "Pridať objekt / súčiastku / zostavu",
     "objectIndex": "Objekt {{n}}",
     "model3D": "3D Model",
-    "uploadModel": "Nahrať 3D model (STL / OBJ)",
+    "uploadModel": "Nahrať 3D model (STL / OBJ, max. 50 MB)",
     "removeModel": "Odstrániť 3D model",
-    "modelTooBig": "Súbor je príliš veľký (max 15 MB)",
-    "imageTooBig": "Obrázok je príliš veľký (max. 8 MB).",
-    "imageLimitReached": "Dosiahnutý limit obrázkov pre objekt."
+    "modelTooBig": "Súbor je príliš veľký (max. 50 MB)",
+    "imageTooBig": "Obrázok je príliš veľký (max. 40 MB).",
+    "imageLimitReached": "Dosiahnutý limit obrázkov pre objekt.",
+    "imageUnreadable": "Obrázok {{name}} sa nedá otvoriť. Použite JPG, PNG alebo WebP."
   },
   "rePurpose": {
     "title": "Účel reverzného inžinierstva",
@@ -324,7 +325,6 @@
     "passwordMismatch": "Heslá sa nezhodujú",
     "passwordTooShort": "Heslo musí mať aspoň 8 znakov",
     "decryptPassword": "Heslo pre dešifrovanie",
-    "incorrectPassword": "Nesprávne heslo alebo poškodený súbor",
     "encryptionInfo": "Súbor bude zašifrovaný pomocou AES-256-GCM"
   },
   "settings": {
@@ -450,5 +450,81 @@
       "confidential": "dôverné",
       "nda": "NDA"
     }
+  },
+  "storage": {
+    "status": {
+      "saving": "Ukladá sa…",
+      "saved": "Uložené",
+      "error": "Neuložené"
+    },
+    "quota": "Zmeny sa neuložili: úložisko prehliadača je plné. Odstráňte nepotrebné projekty alebo 3D modely a skúste znova.",
+    "saveFailed": "Zmeny sa nepodarilo uložiť. Nezatvárajte aplikáciu a skúste znova.",
+    "retry": "Skúsiť znova",
+    "reload": "Načítať znova",
+    "loadFailedTitle": "Uložené údaje sa nepodarilo načítať",
+    "loadFailedText": "Vaše údaje neboli zmenené. Zatvorte ostatné karty s aplikáciou a načítajte stránku znova. Súkromný režim niektorých prehliadačov ukladanie nepodporuje.",
+    "screenFailed": "Túto obrazovku sa nepodarilo zobraziť. Vaše údaje ostali uložené."
+  },
+  "history": {
+    "title": "História",
+    "versions": "Verzie",
+    "log": "Denník zmien",
+    "hint": "Zmeny sa ukladajú priebežne. Verziu, ku ktorej sa dá vrátiť, vytvoríte tlačidlom „Uložiť verziu“.",
+    "restore": "Obnoviť",
+    "restoreConfirm": "Obnoviť verziu {{version}}? Aktuálny stav sa najprv uloží ako nová verzia.",
+    "summaries": {
+      "created": "Vytvorenie projektu",
+      "imported": "Import staršej verzie",
+      "manual": "Uložená verzia",
+      "beforeRestore": "Stav pred obnovením",
+      "beforeTemplate": "Stav pred použitím šablóny",
+      "completed": "Projekt dokončený",
+      "signed": "Podpísaný protokol"
+    },
+    "actions": {
+      "created": "Projekt vytvorený",
+      "updated": "Úprava",
+      "version": "Uložená verzia",
+      "restored": "Obnovená verzia",
+      "imported": "Import",
+      "imported_copy": "Import ako kópia",
+      "duplicated": "Kópia projektu"
+    },
+    "fields": {
+      "title": "názov",
+      "protocolNumber": "číslo protokolu",
+      "status": "stav",
+      "internalNotes": "interné poznámky",
+      "realizator": "realizátor",
+      "ziadatel": "žiadateľ",
+      "objectSpecs": "objekty",
+      "meshAssessment": "skenovanie",
+      "reCadPostprocessing": "RE a CAD",
+      "timeEstimation": "kalkulácia",
+      "deliverables": "odovzdávka",
+      "nativeCadSpec": "natívny CAD",
+      "startDate": "harmonogram",
+      "advancedFeatures": "pokročilé funkcie",
+      "realizatorSignature": "podpis realizátora",
+      "ziadatelSignature": "podpis žiadateľa"
+    }
+  },
+  "backup": {
+    "title": "Záloha údajov",
+    "description": "Projekty sú uložené iba v tomto prehliadači. Zašifrovaný súbor so všetkými projektmi, firmami a šablónami si uložte na bezpečné miesto.",
+    "password": "Heslo zálohy",
+    "passwordHint": "Aspoň 8 znakov. Bez hesla sa záloha nedá otvoriť.",
+    "create": "Stiahnuť zálohu",
+    "restore": "Obnoviť zo súboru",
+    "created": "Záloha bola vytvorená.",
+    "restored": "Obnovené: {{added}} nových projektov, {{updated}} aktualizovaných, {{skipped}} ponechaných (v aplikácii je rovnaká alebo novšia verzia)."
+  },
+  "fileError": {
+    "notOurFile": "Toto nie je súbor z aplikácie RevEng Protocol Manager.",
+    "unsupportedVersion": "Súbor vytvorila novšia verzia aplikácie. Aktualizujte aplikáciu.",
+    "wrongPassword": "Nesprávne heslo alebo poškodený súbor",
+    "invalidContent": "Súbor sa otvoril, ale jeho obsah nie je platný.",
+    "tooLarge": "Súbor je príliš veľký (max. 300 MB).",
+    "unknown": "Súbor sa nepodarilo spracovať."
   }
 }

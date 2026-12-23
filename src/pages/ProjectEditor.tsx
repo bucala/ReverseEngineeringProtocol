@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Alert,
@@ -15,6 +15,7 @@ import SaveIcon from '@mui/icons-material/Save'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import PrintIcon from '@mui/icons-material/Print'
 import BookmarkIcon from '@mui/icons-material/Bookmark'
+import HistoryIcon from '@mui/icons-material/History'
 import DrawIcon from '@mui/icons-material/Draw'
 import { useTranslation } from 'react-i18next'
 import { useProjectStore } from '@/store/projectStore'
@@ -32,6 +33,8 @@ import AdvancedFeaturesModule from '@/components/modules/AdvancedFeaturesModule'
 import ExportDialog from '@/components/project/ExportDialog'
 import TemplateDialog from '@/components/project/TemplateDialog'
 import SignatureDialog from '@/components/project/SignatureDialog'
+import HistoryDialog from '@/components/project/HistoryDialog'
+import { useSaveStatus } from '@/storage/saveQueue'
 import { printProtocol } from '@/components/project/ProtocolPrint'
 import type { Project } from '@/types'
 
@@ -62,53 +65,25 @@ const STEP_LABELS: Record<StepId, string> = {
 }
 
 export default function ProjectEditor() {
-  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const project = useProjectStore((s) => s.projects.find((p) => p.id === id))
+  const createProject = useProjectStore((s) => s.createProject)
+  const setActiveProject = useProjectStore((s) => s.setActiveProject)
+  const creating = useRef(false)
 
-  const {
-    projects,
-    activeProjectId,
-    createProject,
-    updateProject,
-    setActiveProject,
-    getActiveProject,
-  } = useProjectStore()
-  const { profiles } = useCompanyStore()
-  const { language } = useAppStore()
-
-  const [activeStep, setActiveStep] = useState(0)
-  const [exportOpen, setExportOpen] = useState(false)
-  const [templateOpen, setTemplateOpen] = useState(false)
-  const [signatureOpen, setSignatureOpen] = useState(false)
-  const [saveIndicator, setSaveIndicator] = useState(false)
-
-  // Resolve which project to edit
   useEffect(() => {
-    if (id && id !== 'new') {
-      const found = projects.find((p) => p.id === id)
-      if (found) {
-        setActiveProject(found.id)
-        return
-      }
-      navigate('/dashboard')
+    if (!id) {
+      // /projects/new always starts a new project (the ref survives StrictMode's double run)
+      if (creating.current) return
+      creating.current = true
+      navigate(`/projects/${createProject().id}`, { replace: true })
       return
     }
-    // "new" path — project was already created by Dashboard button
-    if (!activeProjectId) {
-      const proj = createProject()
-      navigate(`/projects/${proj.id}`, { replace: true })
-    }
-  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const project = getActiveProject()
-
-  const handleUpdate = (patch: Partial<Project>, summary?: string) => {
-    if (!project) return
-    updateProject(project.id, patch, summary)
-    setSaveIndicator(true)
-    setTimeout(() => setSaveIndicator(false), 1500)
-  }
+    creating.current = false
+    if (useProjectStore.getState().getProjectById(id)) setActiveProject(id)
+    else navigate('/dashboard', { replace: true })
+  }, [id, navigate, createProject, setActiveProject])
 
   if (!project) {
     return (
@@ -117,6 +92,25 @@ export default function ProjectEditor() {
       </Box>
     )
   }
+  // Keyed so that the step and open dialogs never leak from one project to another
+  return <Editor key={project.id} project={project} />
+}
+
+function Editor({ project }: { project: Project }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { updateProject, saveRevision } = useProjectStore()
+  const { profiles } = useCompanyStore()
+  const { language } = useAppStore()
+  const saveStatus = useSaveStatus((s) => s.status)
+
+  const [activeStep, setActiveStep] = useState(0)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [templateOpen, setTemplateOpen] = useState(false)
+  const [signatureOpen, setSignatureOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+
+  const handleUpdate = (patch: Partial<Project>) => updateProject(project.id, patch)
 
   const validationIssues = getValidationIssues(project, t)
   const canFinish = validationIssues.length === 0
@@ -138,7 +132,7 @@ export default function ProjectEditor() {
       onFormats2DChange={(v) => handleUpdate({ deliverables: { ...project.deliverables, formats2D: v } })}
     />,
     <GanttModule key="gantt" project={project} onChange={handleUpdate} />,
-    <AdvancedFeaturesModule key="advanced" project={project} onChange={(v) => handleUpdate({ advancedFeatures: v }, 'Advanced roadmap features updated')} />,
+    <AdvancedFeaturesModule key="advanced" project={project} onChange={(v) => handleUpdate({ advancedFeatures: v })} />,
   ]
 
   return (
@@ -150,10 +144,11 @@ export default function ProjectEditor() {
           </Typography>
           <Typography
             variant="caption"
-            color="success.main"
-            sx={{ visibility: saveIndicator ? 'visible' : 'hidden' }}
+            color={saveStatus === 'error' ? 'error' : 'text.secondary'}
+            role="status"
           >
-            ✓ {t('common.saved')}
+            v{project.version}
+            {saveStatus !== 'idle' && ` · ${t(`storage.status.${saveStatus}`)}`}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} flexWrap="wrap">
@@ -186,9 +181,16 @@ export default function ProjectEditor() {
             {t('project.exportProject')}
           </Button>
           <Button
+            variant="outlined"
+            startIcon={<HistoryIcon />}
+            onClick={() => setHistoryOpen(true)}
+          >
+            {t('history.title')}
+          </Button>
+          <Button
             variant="contained"
             startIcon={<SaveIcon />}
-            onClick={() => handleUpdate({ updatedAt: new Date().toISOString() })}
+            onClick={() => saveRevision(project.id, 'manual')}
           >
             {t('project.saveProject')}
           </Button>
@@ -233,7 +235,8 @@ export default function ProjectEditor() {
           onClick={() => {
             if (activeStep === STEPS.length - 1) {
               if (!canFinish) return
-              handleUpdate({ status: 'completed' }, 'Project completed')
+              handleUpdate({ status: 'completed' })
+              saveRevision(project.id, 'completed')
               navigate('/dashboard')
             } else {
               setActiveStep((s) => s + 1)
@@ -255,14 +258,20 @@ export default function ProjectEditor() {
         open={templateOpen}
         project={project}
         onClose={() => setTemplateOpen(false)}
-        onApply={(patch) => handleUpdate(patch)}
+        onApply={(patch) => {
+          saveRevision(project.id, 'beforeTemplate')
+          handleUpdate(patch)
+        }}
       />
+
+      <HistoryDialog open={historyOpen} project={project} onClose={() => setHistoryOpen(false)} />
 
       <SignatureDialog
         open={signatureOpen}
         onClose={() => setSignatureOpen(false)}
         onSave={(realizatorSig, ziadatelSig, signedAt) => {
           handleUpdate({ realizatorSignature: realizatorSig, ziadatelSignature: ziadatelSig, signedAt })
+          saveRevision(project.id, 'signed')
         }}
       />
     </Box>

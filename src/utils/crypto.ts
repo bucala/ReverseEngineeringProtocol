@@ -6,6 +6,15 @@
  *   [4 bytes magic] [1 byte version] [16 bytes salt] [12 bytes IV] [ciphertext + 16-byte auth tag]
  */
 
+export type FileErrorCode = 'notOurFile' | 'unsupportedVersion' | 'wrongPassword' | 'invalidContent' | 'tooLarge'
+
+export class FileFormatError extends Error {
+  constructor(public readonly code: FileErrorCode, message: string) {
+    super(message)
+    this.name = 'FileFormatError'
+  }
+}
+
 const MAGIC = new Uint8Array([0x52, 0x45, 0x50, 0x4a]) // "REPJ"
 const FILE_VERSION = 1
 const SALT_LENGTH = 16
@@ -68,11 +77,11 @@ export async function decrypt(data: ArrayBuffer, password: string): Promise<stri
 
   // Validate magic
   for (let i = 0; i < MAGIC.length; i++) {
-    if (bytes[i] !== MAGIC[i]) throw new Error('Invalid file format')
+    if (bytes[i] !== MAGIC[i]) throw new FileFormatError('notOurFile', 'Invalid file format')
   }
 
   const version = bytes[4]
-  if (version !== FILE_VERSION) throw new Error(`Unsupported file version: ${version}`)
+  if (version !== FILE_VERSION) throw new FileFormatError('unsupportedVersion', `Unsupported file version: ${version}`)
 
   const saltBuf = bytes.buffer.slice(5, 5 + SALT_LENGTH)
   const ivBuf = bytes.buffer.slice(5 + SALT_LENGTH, 5 + SALT_LENGTH + IV_LENGTH)
@@ -88,17 +97,18 @@ export async function decrypt(data: ArrayBuffer, password: string): Promise<stri
     )
     return new TextDecoder().decode(plaintext)
   } catch {
-    throw new Error('Decryption failed: incorrect password or corrupted file')
+    throw new FileFormatError('wrongPassword', 'Decryption failed: incorrect password or corrupted file')
   }
 }
 
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer)
-  let binary = ''
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i])
+  const parts: string[] = []
+  const CHUNK = 0x8000
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + CHUNK)))
   }
-  return btoa(binary)
+  return btoa(parts.join(''))
 }
 
 export function base64ToArrayBuffer(base64: string): ArrayBuffer {

@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ThemeProvider, CssBaseline, Box, CircularProgress } from '@mui/material'
 import { lightTheme, darkTheme } from '@/theme'
 import { useAppStore } from '@/store/appStore'
+import ErrorBoundary from '@/components/common/ErrorBoundary'
+import SaveErrorSnackbar from '@/components/layout/SaveErrorSnackbar'
 import AppShell from '@/components/layout/AppShell'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
@@ -30,6 +32,7 @@ export default function App() {
       <CssBaseline />
       <BrowserRouter>
         <AppShell>
+          <ErrorBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -40,6 +43,8 @@ export default function App() {
               <Route path="/settings" element={<Settings />} />
             </Routes>
           </Suspense>
+          </ErrorBoundary>
+          <SaveErrorSnackbar />
         </AppShell>
       </BrowserRouter>
     </ThemeProvider>

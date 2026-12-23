@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import {
   Accordion,
   AccordionSummary,
@@ -31,35 +31,26 @@ import { v4 as uuidv4 } from 'uuid'
 import type { ObjectSpec, ObjectImage, REPurpose } from '@/types'
 import SectionCard from '@/components/common/SectionCard'
 
-import { readFileAsDataURL } from '@/utils/fileFormat'
+import { compressImage } from '@/utils/image'
+import { arrayBufferToBase64 } from '@/utils/crypto'
+import { defaultObjectSpec } from '@/store/defaults'
 
 const UNITS = ['mm', 'cm', 'm', 'inch'] as const
 const RE_PURPOSES: REPurpose[] = ['spare_part', 'design_innovation', 'archiving', 'documentation', 'inspection', 'other']
 
 const ModelViewer3D = lazy(() => import('@/components/common/ModelViewer3D'))
 
-const MAX_IMAGE_SIZE = 8 * 1024 * 1024 // 8 MB
+const MAX_IMAGE_SIZE = 40 * 1024 * 1024 // source photo; it is downscaled before saving
 const MAX_IMAGES_PER_OBJECT = 12
-const MAX_MODEL_SIZE = 15 * 1024 * 1024 // 15 MB
-
-const emptySpec = (): ObjectSpec => ({
-  name: '',
-  partNumber: '',
-  serialNumber: '',
-  material: '',
-  images: [],
-  boundingBox: { x: null, y: null, z: null, unit: 'mm' },
-  notes: '',
-  rePurpose: [],
-  rePurposeNotes: '',
-  model3D: null,
-})
+const MAX_MODEL_SIZE = 50 * 1024 * 1024 // 50 MB
 
 // ─── Image dropzone (per-object) ─────────────────────────────────────────────
 
 function ImageDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: ObjectSpec) => void }) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState<string | null>(null)
+  const latest = useRef({ spec, onChange })
+  latest.current = { spec, onChange }
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -76,13 +67,18 @@ function ImageDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: Obj
           continue
         }
         try {
-          const dataBase64 = await readFileAsDataURL(file)
-          newImages.push({ id: uuidv4(), dataBase64, mimeType: file.type, description: file.name, takenAt: null })
-        } catch { /* skip */ }
+          const dataBase64 = await compressImage(file)
+          newImages.push({ id: uuidv4(), dataBase64, mimeType: 'image/jpeg', description: file.name, takenAt: null })
+        } catch {
+          setImageError(t('object.imageUnreadable', { name: file.name }))
+        }
       }
-      onChange({ ...spec, images: [...spec.images, ...newImages] })
+      if (newImages.length === 0) return
+      // Use the latest value: the form may have been edited while photos were processed.
+      const current = latest.current
+      current.onChange({ ...current.spec, images: [...current.spec.images, ...newImages] })
     },
-    [spec, onChange, t]
+    [spec.images.length, t]
   )
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -144,6 +140,8 @@ function ImageDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: Obj
 function Model3DDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: ObjectSpec) => void }) {
   const { t } = useTranslation()
   const [modelError, setModelError] = useState<string | null>(null)
+  const latest = useRef({ spec, onChange })
+  latest.current = { spec, onChange }
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -157,17 +155,14 @@ function Model3DDropzone({ spec, onChange }: { spec: ObjectSpec; onChange: (v: O
       const ext = file.name.split('.').pop()?.toLowerCase()
       const format = ext === 'stl' ? 'stl' : 'obj'
       try {
-        const arrayBuffer = await file.arrayBuffer()
-        const uint8 = new Uint8Array(arrayBuffer)
-        let binary = ''
-        for (let i = 0; i < uint8.length; i++) binary += String.fromCharCode(uint8[i])
-        const dataBase64 = btoa(binary)
-        onChange({ ...spec, model3D: { dataBase64, format, filename: file.name, filesize: file.size } })
+        const dataBase64 = arrayBufferToBase64(await file.arrayBuffer())
+        const current = latest.current
+        current.onChange({ ...current.spec, model3D: { dataBase64, format, filename: file.name, filesize: file.size } })
       } catch {
         setModelError(t('common.error'))
       }
     },
-    [spec, onChange, t]
+    [t]
   )
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -366,7 +361,7 @@ interface Props {
 
 export default function ObjectSpecModule({ value, onChange }: Props) {
   const { t } = useTranslation()
-  const safeValue = value?.length ? value : [emptySpec()]
+  const safeValue = value?.length ? value : [defaultObjectSpec()]
 
   const update = (index: number, spec: ObjectSpec) => {
     const next = [...safeValue]
@@ -386,7 +381,7 @@ export default function ObjectSpecModule({ value, onChange }: Props) {
           onRemove={() => onChange(safeValue.filter((_, idx) => idx !== i))}
         />
       ))}
-      <Button startIcon={<AddIcon />} onClick={() => onChange([...safeValue, emptySpec()])}
+      <Button startIcon={<AddIcon />} onClick={() => onChange([...safeValue, defaultObjectSpec()])}
         variant="outlined" size="small" sx={{ mt: 1 }}>
         {t('object.addObject')}
       </Button>

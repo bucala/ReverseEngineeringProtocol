@@ -107,13 +107,13 @@ export default function ModelViewer3D({ dataBase64, format }: Props) {
           const box = new THREE.Box3().setFromObject(obj)
           const center = new THREE.Vector3()
           box.getCenter(center)
-          obj.position.sub(center)
 
           const size = new THREE.Vector3()
           box.getSize(size)
           const maxDim = Math.max(size.x, size.y, size.z)
           const scale = maxDim > 0 ? 3 / maxDim : 1
           obj.scale.setScalar(scale)
+          obj.position.copy(center).multiplyScalar(-scale)
 
           const material = new THREE.MeshPhongMaterial({ color: 0x4fc3f7, specular: 0x222222, shininess: 40 })
           obj.traverse((child) => {
@@ -160,6 +160,12 @@ export default function ModelViewer3D({ dataBase64, format }: Props) {
       cancelAnimationFrame(animFrameRef.current)
       resizeObserver.disconnect()
       controls.dispose()
+      scene.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return
+        obj.geometry.dispose()
+        const materials: THREE.Material[] = Array.isArray(obj.material) ? obj.material : [obj.material]
+        materials.forEach((m) => m.dispose())
+      })
       renderer.dispose()
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement)

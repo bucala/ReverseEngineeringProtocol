@@ -22,7 +22,7 @@ RevEng Protocol Manager je profesionálna webová a desktopová aplikácia urče
 
 ## Popis projektu
 
-Aplikácia rieši potrebu štandardizovaného dokumentovania rozsahu prác pri projektoch reverzného inžinierstva. Každý protokol prechádza 7-krokovým sprievodcom, kde sa zadávajú všetky technické parametre od špecifikácie objektu, cez hodnotenie skenovateľnosti, CAD postprocessing, kalkuláciu nákladov až po detaily odovzdávky a natívne CAD prostredie zákazníka.
+Aplikácia rieši potrebu štandardizovaného dokumentovania rozsahu prác pri projektoch reverzného inžinierstva. Každý protokol prechádza 9-krokovým sprievodcom, kde sa zadávajú všetky technické parametre od špecifikácie objektu, cez hodnotenie skenovateľnosti, CAD postprocessing, kalkuláciu nákladov až po detaily odovzdávky a natívne CAD prostredie zákazníka.
 
 Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GCM) alebo vygenerovať ako printovateľný HTML/PDF dokument priamo v prehliadači.
 
@@ -30,7 +30,7 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 
 ## Funkcie
 
-### 7-krokový sprievodca projektom
+### 9-krokový sprievodca projektom
 
 1. **Hlavička projektu** – základné údaje (realizátor, žiadateľ, číslo protokolu, stav)
 2. **Špecifikácia objektu** – názov dielca, číslo dielca, sériové číslo, materiál, fotografie, bounding box, účel reverzného inžinierstva (multi-select)
@@ -39,6 +39,8 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 5. **Kalkulácia času a nákladov** – tabuľka s 8 položkami (príprava, skenovanie, mesh, CAD, inšpekcia, reporting, management, cestovné), réžia, zľava, automatický/manuálny režim
 6. **Špecifikácia odovzdávky** – mesh formáty (STL/OBJ/PLY/E57/FBX/3MF), CAD formáty, 2D dokumentácia (PDF/DXF/DWG/TIFF), inšpekčné protokoly (5 typov), termín, doručenie
 7. **Natívne CAD prostredie** – požiadavky zákazníka na CAD systém (8 systémov), verziu, štandard kótovania, feature tree, parametrické väzby, plechové diely, šablóny
+8. **Časová os** – Ganttov diagram fáz od dátumu začiatku
+9. **Pokročilé funkcie** – fáza workflow, riziko skenovania, dôvernosť
 
 ### Profily spoločností
 - Správa profilov realizátorov a žiadateľov
@@ -49,6 +51,9 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 - Vytváranie, úprava, mazanie projektov
 - Automatické číslovanie protokolov (RE-YYYY-XXXX)
 - Export/import projektov (`.reproj` formát, AES-256-GCM šifrovanie)
+- Verzie projektu s možnosťou obnovy a denník zmien
+- Šablóny projektov
+- Zašifrovaná záloha všetkých údajov (`.rebackup`)
 
 ### Generovanie PDF protokolu
 - Profesionálny HTML/PDF dokument s hlavičkou firmy
@@ -69,6 +74,7 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 | i18next | 23 | Lokalizácia |
 | react-router-dom | 6 | Smerovanie |
 | react-dropzone | 14 | Upload obrázkov |
+| Vitest | 2 | Jednotkové testy |
 | Web Crypto API | – | AES-256-GCM šifrovanie |
 | Tauri | 1.6 | Desktopová aplikácia (voliteľné) |
 | Capacitor | 6 | Mobilná aplikácia (voliteľné) |
@@ -94,6 +100,15 @@ npm run dev
 ```
 
 Aplikácia bude dostupná na `http://localhost:3000`.
+
+---
+
+### Testy a kontrola
+
+```bash
+npm test        # jednotkové testy
+npm run lint
+```
 
 ---
 
@@ -129,9 +144,11 @@ Vyžaduje Android Studio a Android SDK.
 
 ## Bezpečnosť dát
 
-Projekty sa ukladajú lokálne v `localStorage` prehliadača. Pri exporte do `.reproj` súboru je možné nastaviť heslo – súbor je šifrovaný algoritmom **AES-256-GCM** pomocou natívneho Web Crypto API:
+Projekty sa ukladajú iba lokálne, v databáze **IndexedDB** prehliadača. Vymazanie údajov prehliadača ich odstráni, preto si pravidelne sťahujte zálohu (Nastavenia → Záloha údajov). Údaje zo staršej verzie v `localStorage` sa prenesú automaticky.
 
-- Kľúč je odvodený z hesla pomocou PBKDF2 (100 000 iterácií, SHA-256)
+Súbory `.reproj` a `.rebackup` sú vždy šifrované heslom, algoritmom **AES-256-GCM** pomocou natívneho Web Crypto API:
+
+- Kľúč je odvodený z hesla pomocou PBKDF2 (310 000 iterácií, SHA-256)
 - Každý export má unikátny IV (initialization vector)
 - Bez správneho hesla nie je možné súbor dešifrovať
 
@@ -180,15 +197,16 @@ src/
 │   ├── common/         # SectionCard, ConfirmDialog
 │   ├── company/        # CompanyProfileDialog
 │   ├── layout/         # AppShell, TopBar, SideNav
-│   ├── modules/        # Všetky 7 modulov sprievodcu
+│   ├── modules/        # Moduly sprievodcu
 │   └── project/        # ProjectHeader, ExportDialog, ProtocolPrint
 ├── i18n/
 │   └── locales/        # sk.json, en.json, de.json
+├── storage/            # IndexedDB, fronta ukladania, stav uloženia
 ├── pages/              # Dashboard, ProjectEditor, CompanyProfiles, Settings
-├── store/              # appStore, projectStore, companyStore, defaults
+├── store/              # app, project, company, template store, defaults, normalize
 ├── theme/              # MUI téma
 ├── types/              # TypeScript typy (index.ts)
-└── utils/              # crypto.ts, fileFormat.ts
+└── utils/              # crypto.ts, fileFormat.ts, image.ts
 ```
 
 ### Kľúčové typy (`src/types/index.ts`)
