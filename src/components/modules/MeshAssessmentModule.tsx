@@ -284,7 +284,7 @@ export default function MeshAssessmentModule({ value, onChange }: Props) {
               value={value.surfacePrepMethod}
               onChange={(e) => set('surfacePrepMethod', e.target.value)}
               fullWidth
-              placeholder="e.g. Anti-reflex spray, powder coating…"
+              placeholder={t('mesh.surfacePrepPlaceholder')}
             />
           </Grid>
         )}

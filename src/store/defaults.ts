@@ -122,27 +122,9 @@ export const defaultAdvancedFeatures = (): AdvancedProjectFeatures => ({
     { id: 'recad-output', area: 'recad', label: 'RE software and CAD outputs selected', completed: false, required: true },
     { id: 'deliverables-deadline', area: 'deliverables', label: 'Deliverables and deadline confirmed', completed: false, required: true },
   ],
-  quoteVariants: [
-    { id: 'basic', name: 'basic', description: 'Raw/optimized mesh and basic cleanup', includedDeliverables: ['Raw mesh', 'Optimized mesh'], totalPrice: 0, currency: 'EUR' },
-    { id: 'standard', name: 'standard', description: 'Mesh cleanup plus neutral CAD output', includedDeliverables: ['Optimized mesh', 'STEP/IGES'], totalPrice: 0, currency: 'EUR' },
-    { id: 'premium', name: 'premium', description: 'Parametric CAD, drawings and inspection support', includedDeliverables: ['Parametric CAD', '2D drawing', 'Inspection report'], totalPrice: 0, currency: 'EUR' },
-  ],
-  rateCard: [
-    { id: 'scanning', label: 'Scanning', hourlyRate: 65, currency: 'EUR' },
-    { id: 'mesh', label: 'Mesh processing', hourlyRate: 55, currency: 'EUR' },
-    { id: 'cad', label: 'CAD reconstruction', hourlyRate: 60, currency: 'EUR' },
-  ],
-  scanRisk: { score: 0, level: 'low', warnings: [], recommendations: [], recommendedMethod: 'structured_light' },
-  materialKnowledge: [],
-  deliveryManifest: [],
-  cadCompatibility: [],
-  capacityResources: [],
-  kpiSnapshot: { estimatedRevenue: 0, estimatedHours: 0, marginPercent: 0, overdueRisk: 'low' },
   cloudDelivery: { provider: 'other', targetPath: '', shareUrl: '', expiresAt: null },
   businessIntegrations: { crmSystem: '', accountingSystem: '', exportFormat: 'csv' },
-  aiAssistance: { generateTechnicalSummary: true, checkConsistency: true, translateNotes: false, lastSummary: '' },
   compliance: { confidentiality: 'internal', watermark: '', lockAfterSignature: true, invalidateSignaturesOnChange: true },
-  platformWorkflow: { mobilePhotoMode: true, desktopSecureStorage: true, autoBackupPath: '' },
 })
 
 export const createDefaultProject = (protocolNumber?: string): Project => {

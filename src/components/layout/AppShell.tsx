@@ -14,7 +14,8 @@ export default function AppShell({ children }: Props) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const sidebarOpen = useAppStore((s) => s.sidebarOpen)
-  const setSidebarOpen = useAppStore((s) => s.setSidebarOpen)
+  const mobileNavOpen = useAppStore((s) => s.mobileNavOpen)
+  const setMobileNavOpen = useAppStore((s) => s.setMobileNavOpen)
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
@@ -23,10 +24,10 @@ export default function AppShell({ children }: Props) {
       {/* Permanent drawer on desktop, temporary on mobile */}
       <Drawer
         variant={isMobile ? 'temporary' : 'persistent'}
-        open={isMobile ? sidebarOpen : sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        open={isMobile ? mobileNavOpen : sidebarOpen}
+        onClose={() => setMobileNavOpen(false)}
         sx={{
-          width: DRAWER_WIDTH,
+          width: isMobile || !sidebarOpen ? 0 : DRAWER_WIDTH,
           flexShrink: 0,
           '& .MuiDrawer-paper': {
             width: DRAWER_WIDTH,
@@ -45,10 +46,8 @@ export default function AppShell({ children }: Props) {
         component="main"
         sx={{
           flexGrow: 1,
+          minWidth: 0,
           p: { xs: 2, md: 3 },
-          width: {
-            md: sidebarOpen ? `calc(100% - ${DRAWER_WIDTH}px)` : '100%',
-          },
           transition: theme.transitions.create(['width', 'margin'], {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,

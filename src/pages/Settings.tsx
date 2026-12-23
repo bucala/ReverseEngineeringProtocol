@@ -13,6 +13,8 @@ import {
   TextField,
   InputAdornment,
   IconButton,
+  Checkbox,
+  FormControlLabel,
   type SelectChangeEvent,
 } from '@mui/material'
 import LightModeIcon from '@mui/icons-material/LightMode'
@@ -26,7 +28,7 @@ import type { AppLanguage, AppThemeMode } from '@/types'
 
 export default function Settings() {
   const { t } = useTranslation()
-  const { language, setLanguage, themeMode, setThemeMode, anthropicApiKey, setAnthropicApiKey } = useAppStore()
+  const { language, setLanguage, themeMode, setThemeMode, anthropicApiKey, setAnthropicApiKey, rememberApiKey, setRememberApiKey } = useAppStore()
   const [showApiKey, setShowApiKey] = useState(false)
 
   const handleLanguage = (e: SelectChangeEvent) => setLanguage(e.target.value as AppLanguage)
@@ -59,13 +61,13 @@ export default function Settings() {
               value={themeMode}
               exclusive
               onChange={handleTheme}
-              aria-label="theme mode"
+              aria-label={t('settings.theme')}
             >
-              <ToggleButton value="light" aria-label="light mode">
+              <ToggleButton value="light">
                 <LightModeIcon sx={{ mr: 1 }} />
                 {t('settings.themes.light')}
               </ToggleButton>
-              <ToggleButton value="dark" aria-label="dark mode">
+              <ToggleButton value="dark">
                 <DarkModeIcon sx={{ mr: 1 }} />
                 {t('settings.themes.dark')}
               </ToggleButton>
@@ -78,17 +80,25 @@ export default function Settings() {
             value={anthropicApiKey}
             onChange={(e) => setAnthropicApiKey(e.target.value)}
             fullWidth
+            autoComplete="off"
             helperText={t('settings.anthropicApiKeyHint')}
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={() => setShowApiKey((v) => !v)} edge="end">
+                  <IconButton aria-label={t('settings.showApiKey')} onClick={() => setShowApiKey((v) => !v)} edge="end">
                     {showApiKey ? <VisibilityOffIcon /> : <VisibilityIcon />}
                   </IconButton>
                 </InputAdornment>
               ),
             }}
           />
+          <Box sx={{ mt: -2 }}>
+            <FormControlLabel
+              control={<Checkbox checked={rememberApiKey} onChange={(e) => setRememberApiKey(e.target.checked)} />}
+              label={t('settings.rememberApiKey')}
+            />
+            <Typography variant="caption" color="text.secondary" component="div">{t('settings.rememberApiKeyHint')}</Typography>
+          </Box>
         </CardContent>
       </Card>
 

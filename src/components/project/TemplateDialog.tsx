@@ -16,6 +16,7 @@ import {
   Stack,
   IconButton,
 } from '@mui/material'
+import ConfirmDialog from '@/components/common/ConfirmDialog'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { useTranslation } from 'react-i18next'
 import { useTemplateStore } from '@/store/templateStore'
@@ -34,6 +35,7 @@ export default function TemplateDialog({ open, project, onClose, onApply }: Prop
   const [tab, setTab] = useState(0)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [pending, setPending] = useState<{ action: 'apply' | 'delete'; id: string; name: string } | null>(null)
   const [savedMsg, setSavedMsg] = useState('')
 
   const handleSave = () => {
@@ -46,16 +48,12 @@ export default function TemplateDialog({ open, project, onClose, onApply }: Prop
   }
 
   const handleApply = (id: string) => {
-    if (!window.confirm(t('template.confirmApply'))) return
+    setPending(null)
     const patch = applyTemplate(id)
     if (patch) {
       onApply(patch)
       onClose()
     }
-  }
-
-  const handleDelete = (id: string) => {
-    deleteTemplate(id)
   }
 
   return (
@@ -112,10 +110,10 @@ export default function TemplateDialog({ open, project, onClose, onApply }: Prop
                       )}
                     </CardContent>
                     <CardActions sx={{ justifyContent: 'space-between', pt: 0 }}>
-                      <Button size="small" variant="outlined" onClick={() => handleApply(tmpl.id)}>
+                      <Button size="small" variant="outlined" onClick={() => setPending({ action: 'apply', id: tmpl.id, name: tmpl.name })}>
                         {t('template.applyBtn')}
                       </Button>
-                      <IconButton size="small" color="error" onClick={() => handleDelete(tmpl.id)}>
+                      <IconButton size="small" color="error" aria-label={`${t('common.delete')}: ${tmpl.name}`} onClick={() => setPending({ action: 'delete', id: tmpl.id, name: tmpl.name })}>
                         <DeleteIcon fontSize="small" />
                       </IconButton>
                     </CardActions>
@@ -134,6 +132,19 @@ export default function TemplateDialog({ open, project, onClose, onApply }: Prop
         )}
         <Button onClick={onClose}>{t('common.close')}</Button>
       </DialogActions>
+      <ConfirmDialog
+        open={!!pending}
+        title={pending?.name ?? ''}
+        message={t(pending?.action === 'delete' ? 'template.confirmDelete' : 'template.confirmApply')}
+        confirmLabel={t(pending?.action === 'delete' ? 'common.delete' : 'template.applyBtn')}
+        onConfirm={() => {
+          if (pending?.action === 'delete') {
+            deleteTemplate(pending.id)
+            setPending(null)
+          } else if (pending) handleApply(pending.id)
+        }}
+        onCancel={() => setPending(null)}
+      />
     </Dialog>
   )
 }

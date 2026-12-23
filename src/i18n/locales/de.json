@@ -8,7 +8,8 @@
     "newProject": "Neues Projekt",
     "projects": "Projekte",
     "companyProfiles": "Unternehmensprofile",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "toggle": "Menü ein- oder ausblenden"
   },
   "common": {
     "save": "Speichern",
@@ -66,7 +67,14 @@
     "deleteProject": "Projekt löschen",
     "deleteConfirm": "Möchten Sie dieses Projekt wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     "noProjects": "Noch keine Projekte. Erstellen Sie ein neues Projekt.",
-    "importOverwriteConfirm": "Projekt existiert bereits. Möchten Sie es überschreiben? Abbrechen = als Kopie importieren."
+    "duplicate": "Duplizieren",
+    "moreActions": "Weitere Aktionen",
+    "step": "Schritt {{current}} von {{total}}",
+    "importExists": "Projekt existiert bereits",
+    "importExistsText": "Das Projekt „{{name}}“ ist bereits vorhanden. Beim Überschreiben geht der aktuelle Inhalt verloren.",
+    "importOverwrite": "Überschreiben",
+    "importCopy": "Als Kopie importieren",
+    "copySuffix": "Kopie"
   },
   "company": {
     "title": "Unternehmensprofil",
@@ -92,7 +100,8 @@
     "editProfile": "Profil bearbeiten",
     "deleteProfile": "Profil löschen",
     "setAsDefault": "Als Standard-Auftragnehmer festlegen",
-    "noProfiles": "Keine Unternehmensprofile vorhanden."
+    "noProfiles": "Keine Unternehmensprofile vorhanden.",
+    "importFailed": "Import der Profile fehlgeschlagen."
   },
   "object": {
     "title": "Objektspezifikation",
@@ -186,7 +195,8 @@
     "hasUndercutFeatures": "Hinterschnitte vorhanden",
     "hasInternalFeatures": "Interne Geometrien (Hohlräume, Kanäle)",
     "estimatedScanningHours": "Geschätzte Scanzeit (h)",
-    "notes": "Notizen zum Scannen"
+    "notes": "Notizen zum Scannen",
+    "surfacePrepPlaceholder": "z. B. Mattierungsspray, Pulver…"
   },
   "meshProcessing": {
     "title": "Mesh-Verarbeitungsaufgaben",
@@ -346,7 +356,10 @@
     },
     "defaultRealizator": "Standard-Auftragnehmer",
     "anthropicApiKey": "Anthropic API-Schlüssel",
-    "anthropicApiKeyHint": "Optional: für KI-Zeitschätzung mit Claude"
+    "anthropicApiKeyHint": "Optional: Stundenschätzung mit Claude. Aufrufe werden Ihrem Anthropic-Konto berechnet.",
+    "showApiKey": "Schlüssel anzeigen oder verbergen",
+    "rememberApiKey": "Schlüssel auf diesem Gerät merken",
+    "rememberApiKeyHint": "Der Schlüssel wird unverschlüsselt im Browser gespeichert. Nicht auf gemeinsam genutzten Geräten verwenden."
   },
   "dashboard": {
     "recentProjects": "Zuletzt bearbeitet",
@@ -354,8 +367,20 @@
     "stats": {
       "total": "Projekte gesamt",
       "draft": "Entwürfe",
-      "completed": "Abgeschlossen"
-    }
+      "completed": "Abgeschlossen",
+      "active": "Aktiv"
+    },
+    "search": "Titel, Nummer, Firma oder Teil suchen",
+    "allStatuses": "Alle",
+    "sort": "Sortieren",
+    "sorts": {
+      "updated": "zuletzt geändert",
+      "number": "Protokollnummer",
+      "title": "Titel",
+      "deadline": "Liefertermin"
+    },
+    "noMatch": "Keine Treffer.",
+    "actionsFor": "Aktionen: {{name}}"
   },
   "template": {
     "manage": "Vorlagen",
@@ -368,7 +393,8 @@
     "noTemplates": "Keine Vorlagen",
     "confirmApply": "Projekteinstellungen werden mit der Vorlagenkonfiguration überschrieben. Fortfahren?",
     "deleted": "Vorlage gelöscht",
-    "saved": "Vorlage gespeichert"
+    "saved": "Vorlage gespeichert",
+    "confirmDelete": "Die Vorlage wird endgültig gelöscht."
   },
   "signature": {
     "title": "Protokoll unterschreiben",
@@ -410,41 +436,12 @@
     "pastDeadline": "Zeitplan überschreitet die Lieferfrist"
   },
   "advanced": {
-    "title": "Erweiterte Funktionen",
-    "roadmapTitle": "Erweiterte Roadmap-Funktionen",
-    "roadmapSubtitle": "Workflow, Angebote, Risikobewertung, Lieferung, Integrationen, KI und Compliance",
-    "lifecycleApprovals": "1. Lebenszyklus & Freigaben",
+    "title": "Prüfung und Freigabe",
     "workflowStage": "Workflow-Phase",
-    "approvalRecords": "Freigabeprotokolle",
-    "checklistCompletion": "Checklistenfortschritt",
-    "quotesRateCards": "2. Angebote & Stundensätze",
-    "rateCardEntries": "Satzkarten-Einträge",
-    "estimatedHours": "Geschätzte Stunden",
-    "scanRiskRecommendation": "3. Scanrisiko & Methodenempfehlung",
+    "scanRiskRecommendation": "Scanrisiko",
     "recommendedMethod": "Empfohlene Methode",
-    "cadReDelivery": "4. CAD, RE-Software & Liefermanifest",
-    "reSoftwareSelected": "Ausgewählte RE-Software",
-    "manifestItems": "Manifestpositionen",
-    "cadCompatibilityNotes": "CAD-Kompatibilitätshinweise",
-    "reSoftwareSupport": "Unterstützt Geomagic Design X, QUICKSURFACE, PolyWorks, Rhino und Rhino + Meshsurface im RE/CAD-Schritt.",
-    "capacityKpiReporting": "5. Kapazität, KPI & Reporting",
-    "resources": "Ressourcen",
-    "revenue": "Umsatz",
-    "margin": "Marge",
-    "overdueRisk": "Verspätungsrisiko",
-    "cloudIntegrations": "6. Cloud, CRM/Buchhaltung & CAD/PDM-Integrationen",
-    "cloudTargetPath": "Cloud-Zielpfad",
-    "accounting": "Buchhaltung",
-    "aiAssistedWork": "7. KI-gestützte Protokollarbeit",
-    "generateTechnicalSummary": "Technische Zusammenfassung generieren",
-    "checkProjectConsistency": "Projektkonsistenz prüfen",
-    "translateNotes": "Notizen übersetzen",
-    "securityCompliance": "8. Sicherheit, Compliance, Mobil & Desktop",
     "confidentiality": "Vertraulichkeit",
     "lockAfterSignature": "Nach Signatur sperren",
-    "mobilePhotoMode": "Mobiler Fotomodus",
-    "desktopSecureStorage": "Sicherer Desktop-Speicher",
-    "centralizedSummary": "Dieses Modul bündelt alle 12 vorgeschlagenen Roadmap-Bereiche als strukturierte Projektdaten: Lebenszyklus, Angebote, Scan Intelligence, CAD/Lieferung, Medien, Planung, Reporting, Integrationen, KI, Compliance, Revisionen und mobile/Desktop-Workflows.",
     "workflowStages": {
       "draft": "Entwurf",
       "ready_for_review": "Bereit zur Prüfung",
@@ -474,7 +471,57 @@
       "confidential": "vertraulich",
       "nda": "NDA"
     },
-    "invalidateSignaturesOnChange": "Unterschriften bei Inhaltsänderung entfernen"
+    "invalidateSignaturesOnChange": "Unterschriften bei Inhaltsänderung entfernen",
+    "subtitle": "Checkliste, Freigaben, Risiken, Preisvarianten und Dokumentschutz",
+    "checklist": "Checkliste",
+    "newChecklistItem": "Neuer Punkt",
+    "checklistItems": {
+      "project-basic": "Projektkopf ist ausgefüllt",
+      "object-basic": "Objekt und Maße sind dokumentiert",
+      "mesh-risk": "Scanrisiken sind geprüft",
+      "recad-output": "RE-Software und CAD-Ausgaben sind gewählt",
+      "deliverables-deadline": "Lieferumfang und Termin sind bestätigt"
+    },
+    "approvals": "Freigaben",
+    "role": "Rolle",
+    "roles": {
+      "internal_reviewer": "interne Prüfung",
+      "quality": "Qualität",
+      "client": "Kunde"
+    },
+    "approverName": "Name",
+    "comment": "Kommentar",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "decisions": {
+      "approved": "Freigegeben",
+      "rejected": "Abgelehnt",
+      "pending": "Offen"
+    },
+    "noRisks": "Nach den eingegebenen Daten keine besonderen Risiken.",
+    "riskAdvice": {
+      "difficultSurface": "Mattierungsspray oder Oberflächenvorbereitung einplanen.",
+      "complexGeometry": "Zeitpuffer für Scan und CAD einplanen.",
+      "hiddenGeometry": "CT-Scan oder Auftrennen des Teils erwägen.",
+      "thinWalls": "Teil abstützen, beim Spannen kann es sich verformen.",
+      "tightTolerance": "Messtechnischen Ablauf und kalibriertes Gerät verwenden."
+    },
+    "quoteVariants": "Preisvarianten",
+    "scope": "Umfang",
+    "variants": {
+      "mesh": "Scan und Netz, ohne CAD",
+      "cad": "Scan, Netz und CAD, ohne Prüfung",
+      "full": "Voller Umfang"
+    },
+    "variantsHint": "Berechnet aus Stunden und Sätzen der Kalkulation. Wird nicht ins PDF gedruckt.",
+    "documentProtection": "Dokumentschutz",
+    "watermark": "PDF-Wasserzeichen",
+    "watermarkHint": "Zum Beispiel ENTWURF oder KOPIE. Leer = kein Wasserzeichen.",
+    "references": "Verweise auf andere Systeme",
+    "filesLocation": "Ablageort der Dateien",
+    "crmReference": "CRM-Eintrag",
+    "accountingReference": "Buchhaltungseintrag",
+    "referencesHint": "Nur als Notiz. Die App sendet nichts."
   },
   "storage": {
     "status": {
@@ -556,5 +603,28 @@
     "invalidContent": "Die Datei wurde geöffnet, ihr Inhalt ist jedoch ungültig.",
     "tooLarge": "Die Datei ist zu groß (max. 300 MB).",
     "unknown": "Die Datei konnte nicht verarbeitet werden."
+  },
+  "estimate": {
+    "button": "Stunden schätzen",
+    "title": {
+      "ai": "Schätzung von Claude",
+      "rules": "Schätzung nach Regeln der App"
+    },
+    "current": "Aktuell (h)",
+    "proposed": "Vorschlag (h)",
+    "apply": "Vorschlag übernehmen",
+    "fallback": "Unten steht eine Schätzung nach den Regeln der App.",
+    "hint": {
+      "ai": "Sendet nur technische Parameter an Anthropic: Material, Maße, Scan und CAD. Keine Namen, Firmen oder Fotos.",
+      "rules": "Berechnung in der App. Für eine Schätzung von Claude API-Schlüssel in den Einstellungen hinterlegen."
+    },
+    "errors": {
+      "auth": "Der API-Schlüssel ist ungültig oder ohne Berechtigung. Bitte in den Einstellungen prüfen.",
+      "rateLimit": "Anfragelimit erreicht. Bitte später erneut versuchen.",
+      "network": "Claude ist nicht erreichbar. Internetverbindung prüfen.",
+      "unavailable": "Der Claude-Dienst antwortet derzeit nicht.",
+      "badRequest": "Claude hat die Anfrage abgelehnt.",
+      "badAnswer": "Claude hat eine unbrauchbare Antwort geliefert."
+    }
   }
 }

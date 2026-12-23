@@ -14,6 +14,7 @@ import BusinessIcon from '@mui/icons-material/Business'
 import SettingsIcon from '@mui/icons-material/Settings'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '@/store/appStore'
 import { useProjectStore } from '@/store/projectStore'
 
 const NAV_ITEMS = [
@@ -26,6 +27,11 @@ const NAV_ITEMS = [
 export default function SideNav() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const setMobileNavOpen = useAppStore((s) => s.setMobileNavOpen)
+  const go = (path: string) => {
+    setMobileNavOpen(false)
+    navigate(path)
+  }
   const location = useLocation()
   const projects = useProjectStore((s) => s.projects)
 
@@ -36,7 +42,7 @@ export default function SideNav() {
           <ListItemButton
             key={item.key}
             selected={location.pathname === item.path}
-            onClick={() => navigate(item.path)}
+            onClick={() => go(item.path)}
             sx={{
               borderRadius: 1,
               mx: 1,
@@ -65,7 +71,7 @@ export default function SideNav() {
               <ListItemButton
                 key={p.id}
                 selected={location.pathname === `/projects/${p.id}`}
-                onClick={() => navigate(`/projects/${p.id}`)}
+                onClick={() => go(`/projects/${p.id}`)}
                 sx={{ borderRadius: 1, mx: 1 }}
               >
                 <ListItemIcon sx={{ minWidth: 36 }}>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  Alert,
   Box,
   Typography,
   Button,
@@ -78,24 +79,27 @@ export default function CompanyProfiles() {
     downloadBlob(blob, 'company-profiles.json')
   }
 
+  const [importError, setImportError] = useState<string | null>(null)
+
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    setImportError(null)
     try {
       const json = await readFileAsText(file)
       const imported = importCompanyProfiles(json)
       importProfiles(imported, true)
     } catch (err) {
-      alert(t('common.error') + ': ' + (err instanceof Error ? err.message : 'invalid file'))
+      setImportError(err instanceof Error ? err.message : '')
     }
     e.target.value = ''
   }
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 3 }}>
         <Typography variant="h4">{t('nav.companyProfiles')}</Typography>
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" gap={1} flexWrap="wrap">
           <Button
             variant="outlined"
             startIcon={<FileDownloadIcon />}
@@ -112,6 +116,12 @@ export default function CompanyProfiles() {
             {t('company.addProfile')}
           </Button>
         </Stack>
+
+      {importError !== null && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setImportError(null)}>
+          {t('company.importFailed')} {importError}
+        </Alert>
+      )}
       </Stack>
 
       {profiles.length === 0 ? (

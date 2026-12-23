@@ -8,7 +8,8 @@
     "newProject": "Nový projekt",
     "projects": "Projekty",
     "companyProfiles": "Profily spoločností",
-    "settings": "Nastavenia"
+    "settings": "Nastavenia",
+    "toggle": "Zobraziť alebo skryť menu"
   },
   "common": {
     "save": "Uložiť",
@@ -66,7 +67,14 @@
     "deleteProject": "Vymazať projekt",
     "deleteConfirm": "Naozaj chcete vymazať tento projekt? Táto akcia je nenávratná.",
     "noProjects": "Zatiaľ žiadne projekty. Vytvorte nový projekt.",
-    "importOverwriteConfirm": "Projekt už existuje. Chcete ho prepísať? Zrušiť = importovať ako kópiu."
+    "duplicate": "Duplikovať",
+    "moreActions": "Ďalšie akcie",
+    "step": "Krok {{current}} z {{total}}",
+    "importExists": "Projekt už existuje",
+    "importExistsText": "Projekt „{{name}}“ už v aplikácii je. Prepísaním stratíte jeho aktuálny obsah.",
+    "importOverwrite": "Prepísať",
+    "importCopy": "Importovať ako kópiu",
+    "copySuffix": "kópia"
   },
   "company": {
     "title": "Profil spoločnosti",
@@ -92,7 +100,8 @@
     "editProfile": "Upraviť profil",
     "deleteProfile": "Vymazať profil",
     "setAsDefault": "Nastaviť ako predvolený realizátor",
-    "noProfiles": "Žiadne profily spoločností."
+    "noProfiles": "Žiadne profily spoločností.",
+    "importFailed": "Import profilov zlyhal."
   },
   "object": {
     "title": "Špecifikácia objektu",
@@ -186,7 +195,8 @@
     "hasUndercutFeatures": "Podbrusné plochy / podrezy",
     "hasInternalFeatures": "Interné geometrie (dutiny, kanály)",
     "estimatedScanningHours": "Odhadovaný čas skenovania (h)",
-    "notes": "Poznámky k skenovaniu"
+    "notes": "Poznámky k skenovaniu",
+    "surfacePrepPlaceholder": "napr. matovací sprej, prášok…"
   },
   "meshProcessing": {
     "title": "Úprava polygónovej siete (Mesh Processing)",
@@ -346,7 +356,10 @@
     },
     "defaultRealizator": "Predvolený realizátor",
     "anthropicApiKey": "Anthropic API Key",
-    "anthropicApiKeyHint": "Voliteľné: pre AI odhad časov pomocou Claude"
+    "anthropicApiKeyHint": "Voliteľné: odhad hodín pomocou Claude. Volania sa účtujú na váš účet Anthropic.",
+    "showApiKey": "Zobraziť alebo skryť kľúč",
+    "rememberApiKey": "Zapamätať kľúč v tomto zariadení",
+    "rememberApiKeyHint": "Kľúč sa uloží nezašifrovaný v prehliadači. Nezapínajte na zdieľanom počítači."
   },
   "dashboard": {
     "recentProjects": "Nedávne projekty",
@@ -354,8 +367,20 @@
     "stats": {
       "total": "Celkom projektov",
       "draft": "Vo fáze návrhu",
-      "completed": "Dokončené"
-    }
+      "completed": "Dokončené",
+      "active": "Aktívne"
+    },
+    "search": "Hľadať názov, číslo, firmu alebo dielec",
+    "allStatuses": "Všetky",
+    "sort": "Zoradiť",
+    "sorts": {
+      "updated": "naposledy upravené",
+      "number": "číslo protokolu",
+      "title": "názov",
+      "deadline": "termín odovzdania"
+    },
+    "noMatch": "Nič nezodpovedá hľadaniu.",
+    "actionsFor": "Akcie: {{name}}"
   },
   "template": {
     "manage": "Šablóny",
@@ -368,7 +393,8 @@
     "noTemplates": "Žiadne šablóny",
     "confirmApply": "Prepíše nastavenia projektu konfiguráciou šablóny. Pokračovať?",
     "deleted": "Šablóna vymazaná",
-    "saved": "Šablóna uložená"
+    "saved": "Šablóna uložená",
+    "confirmDelete": "Šablóna sa natrvalo vymaže."
   },
   "signature": {
     "title": "Podpis protokolu",
@@ -410,41 +436,12 @@
     "pastDeadline": "Harmonogram presahuje termín odovzdania"
   },
   "advanced": {
-    "title": "Pokročilé funkcie",
-    "roadmapTitle": "Pokročilé roadmap funkcie",
-    "roadmapSubtitle": "Workflow, ponuky, skóre rizika, odovzdanie, integrácie, AI a compliance",
-    "lifecycleApprovals": "1. Životný cyklus a schvaľovanie",
+    "title": "Kontrola a schválenie",
     "workflowStage": "Fáza workflow",
-    "approvalRecords": "Záznamy schvaľovania",
-    "checklistCompletion": "Dokončenie checklistu",
-    "quotesRateCards": "2. Ponuky a sadzobníky",
-    "rateCardEntries": "Položky sadzobníka",
-    "estimatedHours": "Odhadované hodiny",
-    "scanRiskRecommendation": "3. Riziko skenovania a odporúčaná metóda",
+    "scanRiskRecommendation": "Riziko skenovania",
     "recommendedMethod": "Odporúčaná metóda",
-    "cadReDelivery": "4. CAD, RE softvér a delivery manifest",
-    "reSoftwareSelected": "Vybraný RE softvér",
-    "manifestItems": "Položky manifestu",
-    "cadCompatibilityNotes": "Poznámky CAD kompatibility",
-    "reSoftwareSupport": "Podporuje Geomagic Design X, QUICKSURFACE, PolyWorks, Rhino a Rhino + Meshsurface v kroku RE/CAD.",
-    "capacityKpiReporting": "5. Kapacity, KPI a reporting",
-    "resources": "Zdroje",
-    "revenue": "Výnos",
-    "margin": "Marža",
-    "overdueRisk": "Riziko omeškania",
-    "cloudIntegrations": "6. Cloud, CRM/účtovníctvo a CAD/PDM integrácie",
-    "cloudTargetPath": "Cieľová cloud cesta",
-    "accounting": "Účtovníctvo",
-    "aiAssistedWork": "7. AI asistovaná práca s protokolom",
-    "generateTechnicalSummary": "Generovať technické zhrnutie",
-    "checkProjectConsistency": "Kontrolovať konzistenciu projektu",
-    "translateNotes": "Prekladať poznámky",
-    "securityCompliance": "8. Bezpečnosť, compliance, mobil a desktop",
     "confidentiality": "Dôvernosť",
     "lockAfterSignature": "Uzamknúť po podpise",
-    "mobilePhotoMode": "Mobilný režim fotodokumentácie",
-    "desktopSecureStorage": "Bezpečné desktop úložisko",
-    "centralizedSummary": "Tento modul centralizuje všetkých 12 navrhovaných roadmap oblastí ako štruktúrované projektové dáta: životný cyklus, ponuky, scan intelligence, CAD/odovzdanie, médiá, plánovanie, reporting, integrácie, AI, compliance, revízie a mobilné/desktop workflow.",
     "workflowStages": {
       "draft": "Návrh",
       "ready_for_review": "Pripravené na kontrolu",
@@ -474,7 +471,57 @@
       "confidential": "dôverné",
       "nda": "NDA"
     },
-    "invalidateSignaturesOnChange": "Zrušiť podpisy pri zmene obsahu"
+    "invalidateSignaturesOnChange": "Zrušiť podpisy pri zmene obsahu",
+    "subtitle": "Kontrolný zoznam, schválenia, riziká, cenové varianty a ochrana dokumentu",
+    "checklist": "Kontrolný zoznam",
+    "newChecklistItem": "Nová položka",
+    "checklistItems": {
+      "project-basic": "Hlavička projektu je vyplnená",
+      "object-basic": "Objekt a rozmery sú zdokumentované",
+      "mesh-risk": "Riziká skenovania sú posúdené",
+      "recad-output": "RE softvér a CAD výstupy sú zvolené",
+      "deliverables-deadline": "Výstupy a termín sú potvrdené"
+    },
+    "approvals": "Schválenia",
+    "role": "Rola",
+    "roles": {
+      "internal_reviewer": "interná kontrola",
+      "quality": "kvalita",
+      "client": "zákazník"
+    },
+    "approverName": "Meno",
+    "comment": "Komentár",
+    "approve": "Schváliť",
+    "reject": "Zamietnuť",
+    "decisions": {
+      "approved": "Schválené",
+      "rejected": "Zamietnuté",
+      "pending": "Čaká"
+    },
+    "noRisks": "Podľa zadaných údajov bez zvláštnych rizík.",
+    "riskAdvice": {
+      "difficultSurface": "Naplánujte matovací sprej alebo prípravu povrchu.",
+      "complexGeometry": "Pridajte časovú rezervu na skenovanie a CAD.",
+      "hiddenGeometry": "Zvážte CT skenovanie alebo rozrezanie dielca.",
+      "thinWalls": "Dielec podoprite, pri upnutí sa môže deformovať.",
+      "tightTolerance": "Použite metrologický postup a kalibrované zariadenie."
+    },
+    "quoteVariants": "Cenové varianty",
+    "scope": "Rozsah",
+    "variants": {
+      "mesh": "Sken a sieť, bez CAD",
+      "cad": "Sken, sieť a CAD, bez inšpekcie",
+      "full": "Celý rozsah"
+    },
+    "variantsHint": "Počíta sa z hodín a sadzieb v kalkulácii. Do PDF sa netlačí.",
+    "documentProtection": "Ochrana dokumentu",
+    "watermark": "Vodoznak v PDF",
+    "watermarkHint": "Napríklad NÁVRH alebo KÓPIA. Prázdne = bez vodoznaku.",
+    "references": "Odkazy na iné systémy",
+    "filesLocation": "Kde sú uložené súbory",
+    "crmReference": "Záznam v CRM",
+    "accountingReference": "Záznam v účtovníctve",
+    "referencesHint": "Iba poznámka pre vás. Aplikácia nikam nič neodosiela."
   },
   "storage": {
     "status": {
@@ -556,5 +603,28 @@
     "invalidContent": "Súbor sa otvoril, ale jeho obsah nie je platný.",
     "tooLarge": "Súbor je príliš veľký (max. 300 MB).",
     "unknown": "Súbor sa nepodarilo spracovať."
+  },
+  "estimate": {
+    "button": "Odhadnúť hodiny",
+    "title": {
+      "ai": "Odhad od Claude",
+      "rules": "Odhad podľa pravidiel aplikácie"
+    },
+    "current": "Teraz (h)",
+    "proposed": "Návrh (h)",
+    "apply": "Použiť návrh",
+    "fallback": "Nižšie je odhad podľa pravidiel aplikácie.",
+    "hint": {
+      "ai": "Odošle do Anthropic iba technické parametre: materiál, rozmery, skenovanie a CAD. Názvy, firmy ani fotografie nie.",
+      "rules": "Výpočet priamo v aplikácii. Pre odhad od Claude pridajte API kľúč v Nastaveniach."
+    },
+    "errors": {
+      "auth": "API kľúč nie je platný alebo nemá oprávnenie. Skontrolujte ho v Nastaveniach.",
+      "rateLimit": "Prekročený limit požiadaviek. Skúste o chvíľu.",
+      "network": "Claude je nedostupný. Skontrolujte pripojenie na internet.",
+      "unavailable": "Služba Claude momentálne neodpovedá.",
+      "badRequest": "Claude požiadavku odmietol.",
+      "badAnswer": "Claude vrátil nepoužiteľnú odpoveď."
+    }
   }
 }

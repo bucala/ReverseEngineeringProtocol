@@ -5,12 +5,20 @@ import {
   Box,
   Stepper,
   Step,
-  StepLabel,
+  StepButton,
+  IconButton,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  TextField,
+  useMediaQuery,
+  type Theme,
   Button,
   Stack,
   Typography,
   CircularProgress,
 } from '@mui/material'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 import SaveIcon from '@mui/icons-material/Save'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import PrintIcon from '@mui/icons-material/Print'
@@ -115,11 +123,27 @@ function Editor({ project }: { project: Project }) {
   const [signatureOpen, setSignatureOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [unlockOpen, setUnlockOpen] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const isNarrow = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
   const [popupBlocked, setPopupBlocked] = useState(false)
 
   const locked = isLocked(project)
 
   const handleUpdate = (patch: Partial<Project>) => updateProject(project.id, patch)
+
+  const handlePrint = async () => setPopupBlocked(!(await printProtocol(project, language)))
+
+  const menuItems = [
+    ...(isNarrow
+      ? [
+          { label: t('protocol.generate'), icon: <PrintIcon fontSize="small" />, onClick: () => void handlePrint(), disabled: false },
+          { label: t('signature.sign'), icon: <DrawIcon fontSize="small" />, onClick: () => setSignatureOpen(true), disabled: false },
+        ]
+      : []),
+    { label: t('template.manage'), icon: <BookmarkIcon fontSize="small" />, onClick: () => setTemplateOpen(true), disabled: locked },
+    { label: t('project.exportProject'), icon: <FileDownloadIcon fontSize="small" />, onClick: () => setExportOpen(true), disabled: false },
+    { label: t('history.title'), icon: <HistoryIcon fontSize="small" />, onClick: () => setHistoryOpen(true), disabled: false },
+  ]
 
   const validationIssues = getValidationIssues(project, t)
   const canFinish = validationIssues.length === 0
@@ -148,9 +172,9 @@ function Editor({ project }: { project: Project }) {
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Box>
-          <Typography variant="h4">
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} gap={1} sx={{ mb: 3 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h4" sx={{ overflowWrap: 'anywhere', fontSize: { xs: '1.5rem', md: undefined } }}>
             {project.title || project.protocolNumber}
           </Typography>
           <Typography
@@ -162,50 +186,35 @@ function Editor({ project }: { project: Project }) {
             {saveStatus !== 'idle' && ` · ${t(`storage.status.${saveStatus}`)}`}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1} flexWrap="wrap">
-          <Button
-            variant="outlined"
-            startIcon={<PrintIcon />}
-            onClick={async () => setPopupBlocked(!(await printProtocol(project, language)))}
-          >
-            {t('protocol.generate')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<BookmarkIcon />}
-            onClick={() => setTemplateOpen(true)}
-            disabled={locked}
-          >
-            {t('template.manage')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<DrawIcon />}
-            onClick={() => setSignatureOpen(true)}
-          >
-            {t('signature.sign')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<FileDownloadIcon />}
-            onClick={() => setExportOpen(true)}
-          >
-            {t('project.exportProject')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<HistoryIcon />}
-            onClick={() => setHistoryOpen(true)}
-          >
-            {t('history.title')}
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<SaveIcon />}
-            onClick={() => saveRevision(project.id, 'manual')}
-          >
+        <Stack direction="row" spacing={1} alignItems="center" flexShrink={0}>
+          {!isNarrow && (
+            <Button
+              variant="outlined"
+              startIcon={<PrintIcon />}
+              onClick={handlePrint}
+            >
+              {t('protocol.generate')}
+            </Button>
+          )}
+          {!isNarrow && (
+            <Button variant="outlined" startIcon={<DrawIcon />} onClick={() => setSignatureOpen(true)}>
+              {t('signature.sign')}
+            </Button>
+          )}
+          <Button variant="contained" startIcon={<SaveIcon />} onClick={() => saveRevision(project.id, 'manual')}>
             {t('project.saveProject')}
           </Button>
+          <IconButton aria-label={t('project.moreActions')} onClick={(e) => setMenuAnchor(e.currentTarget)}>
+            <MoreVertIcon />
+          </IconButton>
+          <Menu open={!!menuAnchor} anchorEl={menuAnchor} onClose={() => setMenuAnchor(null)}>
+            {menuItems.map(({ label, icon, onClick, disabled }) => (
+              <MenuItem key={label} disabled={disabled} onClick={() => { setMenuAnchor(null); onClick() }}>
+                <ListItemIcon>{icon}</ListItemIcon>
+                {label}
+              </MenuItem>
+            ))}
+          </Menu>
         </Stack>
       </Stack>
 
@@ -215,19 +224,26 @@ function Editor({ project }: { project: Project }) {
         </Alert>
       )}
 
-      {/* Stepper navigation */}
-      <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
-        {STEPS.map((step, idx) => (
-          <Step key={step} completed={activeStep > idx}>
-            <StepLabel
-              sx={{ cursor: 'pointer' }}
-              onClick={() => setActiveStep(idx)}
-            >
-              {t(STEP_LABELS[step])}
-            </StepLabel>
-          </Step>
-        ))}
-      </Stepper>
+      {isNarrow ? (
+        <TextField
+          select
+          fullWidth
+          label={t('project.step', { current: activeStep + 1, total: STEPS.length })}
+          value={activeStep}
+          onChange={(e) => setActiveStep(Number(e.target.value))}
+          sx={{ mb: 3 }}
+        >
+          {STEPS.map((step, idx) => <MenuItem key={step} value={idx}>{idx + 1}. {t(STEP_LABELS[step])}</MenuItem>)}
+        </TextField>
+      ) : (
+        <Stepper nonLinear activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
+          {STEPS.map((step, idx) => (
+            <Step key={step} completed={activeStep > idx}>
+              <StepButton onClick={() => setActiveStep(idx)}>{t(STEP_LABELS[step])}</StepButton>
+            </Step>
+          ))}
+        </Stepper>
+      )}
 
       {validationIssues.length > 0 && activeStep === STEPS.length - 1 && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -240,7 +256,7 @@ function Editor({ project }: { project: Project }) {
         <Alert
           severity={project.modifiedAfterSigning ? 'warning' : 'success'}
           sx={{ mb: 2 }}
-          action={<Button color="inherit" size="small" onClick={() => setUnlockOpen(true)}>{t('signature.unlock')}</Button>}
+          action={<Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={() => setUnlockOpen(true)}>{t('signature.unlock')}</Button>}
         >
           {t(
             project.modifiedAfterSigning ? 'signature.stateModified'
