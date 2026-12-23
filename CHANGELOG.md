@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.8.1] – 2026-12-22 – Testy, CI a aktualizácia balíkov
+
+### Added
+- GitHub Actions: lint, jednotkové testy, zostavenie, testy v prehliadači a kontrola zraniteľností pri každom pull requeste.
+- Testy v prehliadači (`e2e/`, Playwright) pre ukladanie, verzie, export/import, PDF, podpisy, AI odhad a mobil.
+
+### Changed
+- Vite 8, Vitest 5, React Router 7, i18next 27, uuid 11, Capacitor Android 6.2.4. `npm audit` hlási 0 zraniteľností.
+- README už netvrdí, že repozitár obsahuje desktopovú a Android aplikáciu.
+
+### Removed
+- Nepoužívaný balík `@mui/x-date-pickers`.
+
+---
+
 ## [1.8.0] – 2026-12-22 – AI odhad, mobil a posledný krok
 
 ### Added
