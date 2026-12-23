@@ -16,6 +16,7 @@ import {
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { useTranslation } from 'react-i18next'
 import type { AdvancedProjectFeatures, Project, ScanRiskAssessment, ScanningMethod } from '@/types'
+import { getPhaseHours, sumHours } from '@/utils/estimation'
 import SectionCard from '@/components/common/SectionCard'
 
 interface Props {
@@ -79,25 +80,11 @@ function calculateRisk(project: Project): ScanRiskAssessment {
   return { score: clamped, level, warnings, recommendations, recommendedMethod }
 }
 
-function totalHours(project: Project): number {
-  const te = project.timeEstimation
-  return [
-    te.preparationEntry,
-    te.scanningEntry,
-    te.meshProcessingEntry,
-    te.cadEntry,
-    te.inspectionEntry,
-    te.reportingEntry,
-    te.managementEntry,
-    te.travelEntry,
-  ].reduce((sum, entry) => sum + entry.hours, 0)
-}
-
 export default function AdvancedFeaturesModule({ project, onChange }: Props) {
   const { t } = useTranslation()
   const features = project.advancedFeatures
   const calculatedRisk = useMemo(() => calculateRisk(project), [project])
-  const hours = totalHours(project)
+  const hours = sumHours(getPhaseHours(project))
 
   const patch = (patchValue: Partial<AdvancedProjectFeatures>) => {
     onChange({ ...features, ...patchValue })

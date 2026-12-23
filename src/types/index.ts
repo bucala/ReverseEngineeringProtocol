@@ -152,6 +152,7 @@ export interface TimeEstimation {
   travelEntry: TimeEntry
   overhead: number   // percentage 0–100
   discount: number   // percentage 0–100
+  vatRate: number    // percentage, 0 = without VAT
 }
 
 // ─── Deliverables Module ──────────────────────────────────────────────────────
@@ -382,6 +383,7 @@ export interface Project {
   ziadatelSignature: string | null     // base64 PNG
   signedAt: string | null
   startDate: string | null
+  daysOff: string[]   // ISO dates skipped in the schedule (holidays, vacation)
   version: number
   auditLog: AuditEntry[]
   revisions: ProjectRevision[]

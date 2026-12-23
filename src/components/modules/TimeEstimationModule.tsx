@@ -26,6 +26,9 @@ import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import EditNoteIcon from '@mui/icons-material/EditNote'
 import { useTranslation } from 'react-i18next'
 import type { TimeEstimation, MeshAssessment, RECadPostprocessing, TimeEntry, ObjectSpec } from '@/types'
+import {
+  computeAutoHours, computeCosts, computeSmartEstimate, formatMoney, getPhaseHours, sumHours, PHASES, type PhaseHours,
+} from '@/utils/estimation'
 import SectionCard from '@/components/common/SectionCard'
 import { useAppStore } from '@/store/appStore'
 
@@ -37,104 +40,12 @@ interface Props {
   onChange: (v: TimeEstimation) => void
 }
 
-function computeAutoHours(mesh: MeshAssessment, recad: RECadPostprocessing) {
-  const scanBase = mesh.estimatedScanningHours ?? 0
-  const cadBase = recad.estimatedCadHours ?? 0
-
-  const complexityMult: Record<string, number> = {
-    simple: 0.8, moderate: 1.0, complex: 1.3, freeform: 1.6,
-  }
-  const mult = complexityMult[mesh.geometryComplexity] ?? 1
-
-  return {
-    preparation: parseFloat((scanBase * 0.2).toFixed(1)),
-    scanning: scanBase,
-    mesh: parseFloat((scanBase * 0.6 * mult).toFixed(1)),
-    cad: cadBase || parseFloat((scanBase * 1.2 * mult).toFixed(1)),
-    inspection: recad.drawingRequired ? 4 : 0,
-    reporting: parseFloat((Math.max(2, (scanBase + cadBase) * 0.1)).toFixed(1)),
-    management: parseFloat(((scanBase + cadBase) * 0.1).toFixed(1)),
-    travel: 0,
-  }
-}
-
-interface SmartEstimate {
-  scanning: number
-  mesh: number
-  cad: number
-  preparation: number
-  reporting: number
-  management: number
-  travel: number
-  inspection: number
-}
-
-function computeSmartEstimate(mesh: MeshAssessment, recad: RECadPostprocessing, objectSpecs: ObjectSpec[]): SmartEstimate {
-  // Base scanning hours from method
-  const scanBaseMap: Record<string, number> = {
-    structured_light: 4,
-    laser_line: 3,
-    ct_scan: 8,
-    photogrammetry: 6,
-    cmm: 5,
-    handheld: 2,
-  }
-  let scanBase = scanBaseMap[mesh.scanningMethod] ?? 4
-
-  // Volume factor from bounding boxes
-  const totalVolume = objectSpecs.reduce((sum, s) => {
-    const x = s.boundingBox.x ?? 100
-    const y = s.boundingBox.y ?? 100
-    const z = s.boundingBox.z ?? 100
-    return sum + x * y * z
-  }, 0)
-  if (totalVolume > 0) {
-    const volFactor = Math.max(0.5, Math.min(3.0, totalVolume / 1000000))
-    scanBase *= volFactor
-  }
-
-  // Complexity multiplier
-  const complexityMult: Record<string, number> = { simple: 0.7, moderate: 1.0, complex: 1.5, freeform: 2.0 }
-  const cMult = complexityMult[mesh.geometryComplexity] ?? 1.0
-  scanBase *= cMult
-
-  // Precision multiplier
-  const precisionMult: Record<string, number> = { standard: 1.0, high_precision: 1.4, metrology: 2.0 }
-  scanBase *= precisionMult[mesh.precisionLevel] ?? 1.0
-
-  // Additions
-  if (mesh.surfacePrepRequired) scanBase += 1
-  if (mesh.requiresCtScan) scanBase += 3
-  if (mesh.hasUndercutFeatures) scanBase += 1
-  if (mesh.hasInternalFeatures) scanBase += 1.5
-  if (mesh.hasDeepCavities) scanBase += 1
-
-  // CAD hours from strategy
-  let cadBase = scanBase * 1.2
-  if (recad.strategy === 'design_intent') cadBase *= 1.4
-  if (recad.featureBasedModeling) cadBase *= 1.2
-  if (recad.drawingRequired) cadBase += 6
-
-  const r = (n: number) => parseFloat(n.toFixed(1))
-
-  return {
-    scanning: r(scanBase),
-    mesh: r(scanBase * 0.5),
-    cad: r(cadBase),
-    preparation: r(scanBase * 0.25),
-    reporting: r(Math.max(2, (scanBase + cadBase) * 0.1)),
-    management: r((scanBase + cadBase) * 0.1),
-    inspection: recad.drawingRequired ? 4 : 0,
-    travel: 0,
-  }
-}
-
 async function fetchClaudeEstimate(
   apiKey: string,
   mesh: MeshAssessment,
   recad: RECadPostprocessing,
   objectSpecs: ObjectSpec[]
-): Promise<SmartEstimate | null> {
+): Promise<PhaseHours | null> {
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -148,7 +59,7 @@ async function fetchClaudeEstimate(
         max_tokens: 300,
         messages: [{
           role: 'user',
-          content: `Estimate time in hours for a reverse engineering project. Object: ${objectSpecs.map((s) => s.name).join(', ') || 'unknown'}, complexity: ${mesh.geometryComplexity}, scanning: ${mesh.scanningMethod}, precision: ${mesh.precisionLevel}, CAD strategy: ${recad.strategy}. Reply with ONLY a JSON object: {"scanning": N, "mesh": N, "cad": N, "preparation": N, "reporting": N, "management": N, "travel": 0, "inspection": 0}`,
+          content: `Estimate time in hours for a reverse engineering project. Object: ${objectSpecs.map((s) => s.name).join(', ') || 'unknown'}, complexity: ${mesh.geometryComplexity}, scanning: ${mesh.scanningMethod}, precision: ${mesh.precisionLevel}, CAD strategy: ${recad.strategy}. Reply with ONLY a JSON object: {"scanning": N, "meshProcessing": N, "cad": N, "preparation": N, "reporting": N, "management": N, "travel": 0, "inspection": 0}`,
         }],
       }),
     })
@@ -157,14 +68,18 @@ async function fetchClaudeEstimate(
     const text = data.content?.[0]?.text ?? ''
     const match = text.match(/\{[^}]+\}/)
     if (!match) return null
-    return JSON.parse(match[0]) as SmartEstimate
+    return JSON.parse(match[0]) as PhaseHours
   } catch {
     return null
   }
 }
 
+function withHours(te: TimeEstimation, hours: PhaseHours): Partial<TimeEstimation> {
+  return Object.fromEntries(PHASES.map((p) => [p.entry, { ...(te[p.entry] as TimeEntry), hours: hours[p.key] }]))
+}
+
 export default function TimeEstimationModule({ value, mesh, recad, objectSpecs = [], onChange }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { anthropicApiKey } = useAppStore()
   const [estimating, setEstimating] = useState(false)
 
@@ -179,7 +94,7 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
   const handleAiEstimate = async () => {
     setEstimating(true)
     try {
-      let estimate: SmartEstimate | null = null
+      let estimate: PhaseHours | null = null
 
       if (anthropicApiKey) {
         estimate = await fetchClaudeEstimate(anthropicApiKey, mesh, recad, objectSpecs)
@@ -190,55 +105,32 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
       }
 
       // Apply estimate to manual entries and switch to manual mode
-      onChange({
-        ...value,
-        mode: 'manual',
-        preparationEntry: { ...value.preparationEntry, hours: estimate.preparation },
-        scanningEntry: { ...value.scanningEntry, hours: estimate.scanning },
-        meshProcessingEntry: { ...value.meshProcessingEntry, hours: estimate.mesh },
-        cadEntry: { ...value.cadEntry, hours: estimate.cad },
-        inspectionEntry: { ...value.inspectionEntry, hours: estimate.inspection },
-        reportingEntry: { ...value.reportingEntry, hours: estimate.reporting },
-        managementEntry: { ...value.managementEntry, hours: estimate.management },
-        travelEntry: { ...value.travelEntry, hours: estimate.travel },
-      })
+      onChange({ ...value, ...withHours(value, estimate), mode: 'manual' })
     } finally {
       setEstimating(false)
     }
   }
 
-  const entries: Array<{
-    key: keyof TimeEstimation
-    labelKey: string
-    autoHours: number
-  }> = [
-    { key: 'preparationEntry', labelKey: 'time.preparation', autoHours: autoHours.preparation },
-    { key: 'scanningEntry', labelKey: 'time.scanning', autoHours: autoHours.scanning },
-    { key: 'meshProcessingEntry', labelKey: 'time.meshProcessing', autoHours: autoHours.mesh },
-    { key: 'cadEntry', labelKey: 'time.cad', autoHours: autoHours.cad },
-    { key: 'inspectionEntry', labelKey: 'time.inspection', autoHours: autoHours.inspection },
-    { key: 'reportingEntry', labelKey: 'time.reporting', autoHours: autoHours.reporting },
-    { key: 'managementEntry', labelKey: 'time.management', autoHours: autoHours.management },
-    { key: 'travelEntry', labelKey: 'time.travel', autoHours: autoHours.travel },
-  ]
-
   const isAuto = value.mode === 'auto'
+  const hours = getPhaseHours({ timeEstimation: value, meshAssessment: mesh, reCadPostprocessing: recad })
+  const costs = computeCosts(value, hours)
+  const money = (n: number) => formatMoney(n, value.currency, i18n.language)
 
-  const totals = entries.reduce(
-    (acc, e) => {
-      const entry = value[e.key] as TimeEntry
-      const hours = isAuto ? e.autoHours : entry.hours
-      return {
-        hours: acc.hours + hours,
-        cost: acc.cost + hours * entry.rate,
-      }
-    },
-    { hours: 0, cost: 0 }
-  )
+  const percentFields = [
+    { key: 'overhead', max: 100 },
+    { key: 'discount', max: 100 },
+    { key: 'vatRate', max: 50 },
+  ] as const
 
-  const subtotalCost = totals.cost
-  const afterOverhead = subtotalCost * (1 + value.overhead / 100)
-  const afterDiscount = afterOverhead * (1 - value.discount / 100)
+  const percentLabel = (key: (typeof percentFields)[number]['key']) =>
+    t(`time.${key}`).replace('(%)', `(${value[key]} %)`)
+
+  /** Switching to manual starts from the calculated hours instead of zeros. */
+  const switchMode = (mode: TimeEstimation['mode']) => {
+    const untouched = PHASES.every((p) => (value[p.entry] as TimeEntry).hours === 0)
+    if (mode === 'manual' && untouched) onChange({ ...value, ...withHours(value, autoHours), mode })
+    else set('mode', mode)
+  }
 
   return (
     <SectionCard title={t('time.title')} icon={<ScheduleIcon />}>
@@ -251,7 +143,7 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
             <ToggleButtonGroup
               value={value.mode}
               exclusive
-              onChange={(_, v) => v && set('mode', v)}
+              onChange={(_, v) => v && switchMode(v)}
               size="small"
             >
               <ToggleButton value="auto">
@@ -295,33 +187,31 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
       </Grid>
 
       {/* Time entries table */}
-      <Paper variant="outlined" sx={{ mb: 2, overflow: 'hidden' }}>
+      <Paper variant="outlined" sx={{ mb: 2, overflowX: 'auto' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={{ bgcolor: 'action.hover' }}>
-              <TableCell>{t('common.notes')}</TableCell>
+              <TableCell>{t('time.activity')}</TableCell>
               <TableCell align="right">{t('time.totalHours')}</TableCell>
-              <TableCell align="right">{t('time.ratePerHour')}</TableCell>
+              <TableCell align="right">{t('time.rate')} ({value.currency}/h)</TableCell>
               <TableCell align="right">{t('common.subtotal')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {entries.map(({ key, labelKey, autoHours: ah }) => {
-              const entry = value[key] as TimeEntry
-              const hours = isAuto ? ah : entry.hours
-              const lineCost = hours * entry.rate
+            {PHASES.map(({ key, entry: entryKey }) => {
+              const entry = value[entryKey] as TimeEntry
               return (
                 <TableRow key={key}>
-                  <TableCell sx={{ fontWeight: 500 }}>{t(labelKey)}</TableCell>
+                  <TableCell sx={{ fontWeight: 500 }}>{t(`time.${key}`)}</TableCell>
                   <TableCell align="right">
                     {isAuto ? (
-                      <Typography variant="body2">{ah} h</Typography>
+                      <Typography variant="body2">{hours[key].toFixed(1)} h</Typography>
                     ) : (
                       <TextField
                         type="number"
                         value={entry.hours}
-                        onChange={(e) => setEntry(key, { hours: parseFloat(e.target.value) || 0 })}
-                        inputProps={{ min: 0, step: 0.5, style: { textAlign: 'right' } }}
+                        onChange={(e) => setEntry(entryKey, { hours: Math.max(0, parseFloat(e.target.value) || 0) })}
+                        inputProps={{ min: 0, step: 0.5, style: { textAlign: 'right' }, 'aria-label': t(`time.${key}`) }}
                         size="small"
                         sx={{ width: 80 }}
                       />
@@ -331,15 +221,15 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
                     <TextField
                       type="number"
                       value={entry.rate}
-                      onChange={(e) => setEntry(key, { rate: parseFloat(e.target.value) || 0 })}
-                      inputProps={{ min: 0, step: 1, style: { textAlign: 'right' } }}
+                      onChange={(e) => setEntry(entryKey, { rate: Math.max(0, parseFloat(e.target.value) || 0) })}
+                      inputProps={{ min: 0, step: 1, style: { textAlign: 'right' }, 'aria-label': `${t('time.rate')} – ${t(`time.${key}`)}` }}
                       size="small"
                       sx={{ width: 90 }}
                     />
                   </TableCell>
                   <TableCell align="right">
-                    <Typography variant="body2" fontWeight={500}>
-                      {lineCost.toFixed(2)} {value.currency}
+                    <Typography variant="body2" fontWeight={500} noWrap>
+                      {money(hours[key] * entry.rate)}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -351,56 +241,34 @@ export default function TimeEstimationModule({ value, mesh, recad, objectSpecs =
 
       {/* Summary */}
       <Grid container spacing={2}>
-        <Grid item xs={6} md={3}>
-          <TextField
-            label={t('time.overhead')}
-            type="number"
-            value={value.overhead}
-            onChange={(e) => set('overhead', parseFloat(e.target.value) || 0)}
-            inputProps={{ min: 0, max: 100, step: 1 }}
-            fullWidth
-          />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <TextField
-            label={t('time.discount')}
-            type="number"
-            value={value.discount}
-            onChange={(e) => set('discount', parseFloat(e.target.value) || 0)}
-            inputProps={{ min: 0, max: 100, step: 1 }}
-            fullWidth
-          />
-        </Grid>
+        {percentFields.map(({ key, max }) => (
+          <Grid item xs={6} md={3} key={key}>
+            <TextField
+              label={t(`time.${key}`)}
+              type="number"
+              value={value[key]}
+              onChange={(e) => set(key, Math.min(max, Math.max(0, parseFloat(e.target.value) || 0)))}
+              inputProps={{ min: 0, max, step: 1 }}
+              fullWidth
+            />
+          </Grid>
+        ))}
         <Grid item xs={12}>
           <Divider />
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, pt: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 4, pt: 2 }}>
             <Box sx={{ textAlign: 'right' }}>
-              <Typography variant="caption" color="text.secondary">
-                {t('time.totalHours')}
-              </Typography>
-              <Typography variant="h6">{totals.hours.toFixed(1)} h</Typography>
+              <Typography variant="caption" color="text.secondary">{t('time.totalHours')}</Typography>
+              <Typography variant="h6">{sumHours(hours).toFixed(1)} h</Typography>
             </Box>
-            <Box sx={{ textAlign: 'right' }}>
-              <Typography variant="caption" color="text.secondary">
-                {t('time.subtotal')}
-              </Typography>
-              <Typography variant="body2">{subtotalCost.toFixed(2)} {value.currency}</Typography>
-              {value.overhead > 0 && (
-                <Typography variant="body2" color="text.secondary">
-                  + {value.overhead}% réžia → {afterOverhead.toFixed(2)}
-                </Typography>
-              )}
-              {value.discount > 0 && (
-                <Typography variant="body2" color="text.secondary">
-                  - {value.discount}% zľava
-                </Typography>
-              )}
+            <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 2, textAlign: 'right', typography: 'body2', '& dd': { m: 0 }, '& dt': { color: 'text.secondary' } }}>
+              <dt>{t('time.subtotal')}</dt><dd>{money(costs.subtotal)}</dd>
+              {costs.overhead > 0 && <><dt>{percentLabel('overhead')}</dt><dd>{money(costs.overhead)}</dd></>}
+              {costs.discount > 0 && <><dt>{percentLabel('discount')}</dt><dd>{money(-costs.discount)}</dd></>}
+              {value.vatRate > 0 && <><dt>{t('time.net')}</dt><dd>{money(costs.net)}</dd><dt>{percentLabel('vatRate')}</dt><dd>{money(costs.vat)}</dd></>}
             </Box>
             <Box sx={{ textAlign: 'right', bgcolor: 'primary.main', color: 'primary.contrastText', px: 2, py: 1, borderRadius: 2 }}>
-              <Typography variant="caption">{t('time.totalCost')}</Typography>
-              <Typography variant="h5" fontWeight={700}>
-                {afterDiscount.toFixed(2)} {value.currency}
-              </Typography>
+              <Typography variant="caption">{t(value.vatRate > 0 ? 'time.totalWithVat' : 'time.totalCost')}</Typography>
+              <Typography variant="h5" fontWeight={700}>{money(costs.total)}</Typography>
             </Box>
           </Box>
         </Grid>

@@ -216,7 +216,11 @@
     "toleranceAnalysis": "Toleranzanalyse",
     "selectedCadFormats": "Ausgabe-CAD-Formate",
     "estimatedCadHours": "Geschätzte CAD-Bearbeitungszeit (h)",
-    "notes": "Notizen zur CAD-Nachbearbeitung"
+    "notes": "Notizen zur CAD-Nachbearbeitung",
+    "reSoftwareHint": "Werkzeuge zur Bereinigung, Ausrichtung und Umwandlung der Scandaten in CAD.",
+    "reSoftwareOther": "Andere RE-Software",
+    "scanToCadNotes": "Hinweise zur Scan-to-CAD-Vorbereitung (STL/PLY-Bereinigung, Ausrichtung, Netzreparatur)",
+    "reSoftware": "Reverse-Engineering-Software"
   },
   "nativeCad": {
     "title": "Natives CAD-Umfeld",
@@ -270,12 +274,16 @@
     "travel": "Reise",
     "overhead": "Gemeinkosten (%)",
     "discount": "Rabatt (%)",
-    "ratePerHour": "Stundensatz (€/h)",
     "totalHours": "Gesamtzeit (h)",
     "subtotal": "Zwischensumme",
     "totalCost": "Gesamtkosten",
     "aiEstimate": "KI-Schätzung",
-    "estimating": "Schätzung wird berechnet..."
+    "estimating": "Schätzung wird berechnet...",
+    "activity": "Tätigkeit",
+    "rate": "Stundensatz",
+    "vatRate": "MwSt. (%)",
+    "net": "Nettobetrag",
+    "totalWithVat": "Gesamt inkl. MwSt."
   },
   "deliverables": {
     "title": "Lieferobjekte",
@@ -316,7 +324,8 @@
     "realizatorSignature": "Im Namen des Auftragnehmers",
     "ziadatelSignature": "Im Namen des Auftraggebers",
     "date": "Datum",
-    "stamp": "Stempel"
+    "stamp": "Stempel",
+    "popupBlocked": "Der Browser hat das Protokollfenster blockiert. Erlauben Sie Pop-ups für diese Seite und versuchen Sie es erneut."
   },
   "security": {
     "title": "Exportsicherheit",
@@ -373,9 +382,13 @@
     "title": "Projektzeitplan",
     "startDate": "Startdatum",
     "phase": "Phase",
-    "duration": "Dauer (Tage)",
     "startDateRequired": "Geben Sie ein Startdatum ein, um das Gantt-Diagramm anzuzeigen",
-    "totalDuration": "Gesamtprojektdauer"
+    "totalDuration": "Gesamtprojektdauer",
+    "dayOff": "Freier Tag (Feiertag, Urlaub)",
+    "hint": "Berechnet mit 8 Stunden pro Arbeitstag. Wochenenden werden übersprungen, Feiertage bitte manuell hinzufügen.",
+    "pastDeadline": "Der Zeitplan endet am {{end}}, die Lieferfrist ist der {{deadline}}.",
+    "noHours": "Geben Sie zuerst Scan- oder CAD-Stunden ein.",
+    "workdays": "Arbeitstage: {{days}}"
   },
   "validation": {
     "projectTitleMissing": "Projekttitel fehlt",
@@ -383,7 +396,8 @@
     "clientMissing": "Kundenprofil fehlt",
     "objectNameMissing": "Jedes Objekt benötigt einen Namen",
     "deadlineMissing": "Liefertermin fehlt",
-    "nativeCadSystemMissing": "Natives CAD-System fehlt"
+    "nativeCadSystemMissing": "Natives CAD-System fehlt",
+    "pastDeadline": "Zeitplan überschreitet die Lieferfrist"
   },
   "advanced": {
     "title": "Erweiterte Funktionen",
@@ -506,7 +520,8 @@
       "startDate": "Zeitplan",
       "advancedFeatures": "erweiterte Funktionen",
       "realizatorSignature": "Unterschrift Auftragnehmer",
-      "ziadatelSignature": "Unterschrift Auftraggeber"
+      "ziadatelSignature": "Unterschrift Auftraggeber",
+      "daysOff": "freie Tage"
     }
   },
   "backup": {

@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.6.0] – 2026-12-22 – PDF a výpočty
+
+### Added
+- **DPH** v kalkulácii aj v PDF (0 % = nezobrazí sa).
+- **Harmonogram na pracovné dni**: víkendy sa vynechávajú, sviatky a dovolenky sa dajú pridať. Upozornenie, keď plán presiahne termín odovzdania.
+- PDF: číslovanie strán, verzia dokumentu, popisy fotografií, RE softvér, 3D model, poznámky k účelu a k príprave Scan-to-CAD, označenie dôvernosti (dôverné / NDA).
+- Prepnutie na manuálny režim začne od automaticky vypočítaných hodín.
+
+### Changed
+- Editor, Gantt a PDF používajú jediný výpočet (`src/utils/estimation.ts`).
+- Projekt bez hodín skenovania a CAD má nulovú cenu (predtým 2 h reportovania).
+- QR kód obsahuje číslo, verziu, dátum a obe strany.
+
+### Fixed
+- Gantt v PDF ignoroval manuálne zadané hodiny.
+- QR kód prekrýval údaje žiadateľa.
+- Zadaných 0 hodín CAD sa nahradilo odhadom.
+- Réžia v PDF ukazovala priebežný súčet namiesto sumy réžie; sadzba bola vždy v €.
+- Anglické a nemecké PDF malo časť hlavičky po slovensky.
+- Odhad ignoroval jednotky rozmerov (palce, cm, m).
+- Číslovanie sekcií preskakovalo, keď nebolo potrebné natívne CAD prostredie.
+- Okno s protokolom blokovali prehliadače; text z importovaného súboru sa vkladal do dokumentu bez ošetrenia.
+
+---
+
 ## [1.5.0] – 2026-12-22 – Bezpečnosť údajov
 
 ### Added
