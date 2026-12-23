@@ -3,7 +3,10 @@ import ReactDOMServer from 'react-dom/server'
 import QRCode from 'qrcode'
 import type { Project } from '@/types'
 import { formatIsoDate } from '@/utils/estimation'
+import i18n from '@/i18n'
+import { scanContext, scanReportNumber } from '@/store/scanReport'
 import ProtocolPrint from './ProtocolPrint'
+import ScanReportPrint from './ScanReportPrint'
 import { getTranslations } from './translations'
 
 function escapeHtml(text: string): string {
@@ -76,5 +79,27 @@ export function printProtocol(project: Project, language: string): Promise<boole
       project.ziadatel && `${t('ziadatel')}: ${project.ziadatel.name}`,
     ].filter(Boolean).join('\n'),
     render: (qrDataUrl) => <ProtocolPrint project={project} language={language} t={t} qrDataUrl={qrDataUrl} />,
+  })
+}
+
+export function printScanReport(project: Project, language: string): Promise<boolean> {
+  const report = project.scanReport!
+  const { protocolNumber } = report.signedContext ?? scanContext(project)
+  const translations: Record<string, string> = getTranslations(language)
+  const ui = i18n.getFixedT(language)
+  // Texts of this document are shared with the form, only the common blocks have their own dictionary.
+  const t = (key: string) => (key.includes('.') ? ui(key) : translations[key] ?? key)
+  const number = scanReportNumber(protocolNumber)
+  return printDocument({
+    title: `${number} – ${t('scan.title')}`,
+    footer: number,
+    language,
+    qrText: [
+      `${t('protocolNumber')}: ${number}`,
+      `${t('scan.scannedAt')}: ${formatIsoDate(report.scannedAt, language)}`,
+      `${t('scan.scannerModel')}: ${[report.scannerModel, report.scannerSerial].filter(Boolean).join(', ')}`,
+      `${t('scan.conclusion')}: ${t(`scan.conclusions.${report.conclusion}`)}`,
+    ].join('\n'),
+    render: (qrDataUrl) => <ScanReportPrint project={project} report={report} language={language} t={t} qrDataUrl={qrDataUrl} />,
   })
 }

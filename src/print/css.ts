@@ -64,6 +64,20 @@ export const PRINT_CSS = `
   .watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 60pt; font-weight: bold; color: rgba(0,0,0,0.07); transform: rotate(-35deg); pointer-events: none; text-align: center; }
   .company-block, td { overflow-wrap: anywhere; }
 
+  /* Scan report */
+  .status-ok { color: #2E7D32; font-weight: bold; }
+  .status-nok { color: #B71C1C; font-weight: bold; }
+  .total-row td.status-nok { color: #B71C1C; background: #FFEBEE; }
+  .result { border: 2px solid #546E7A; border-radius: 4px; padding: 8px 12px; font-size: 12pt; font-weight: bold; margin-bottom: 8px; break-inside: avoid; }
+  .result.accepted { border-color: #2E7D32; color: #2E7D32; background: #E8F5E9; }
+  .result.accepted_with_reservations { border-color: #E65100; color: #E65100; background: #FFF3E0; }
+  .result.rejected { border-color: #B71C1C; color: #B71C1C; background: #FFEBEE; }
+  .map-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .map-cell { width: calc(50% - 4px); break-inside: avoid; }
+  .map-cell img { display: block; width: 100%; max-height: 90mm; object-fit: contain; border: 1px solid #BDBDBD; border-radius: 3px; }
+  .hash { font-family: monospace; font-size: 7pt; }
+  .pre { white-space: pre-line; }
+
   /* Page breaks */
   tr, .sig-block, .header, .signatures { break-inside: avoid; }
   .section-title, .photos-label { break-after: avoid; }

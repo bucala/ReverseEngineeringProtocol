@@ -13,4 +13,9 @@ test('no page is wider than the phone', async ({ page }) => {
     expect(await overflow(), `step ${step}`).toBeLessThanOrEqual(0)
     if (step < 9) await page.getByRole('button', { name: 'Ďalej' }).click()
   }
+  await page.getByRole('tab', { name: 'Protokol zo skenovania' }).click()
+  await page.getByRole('button', { name: 'Vytvoriť protokol' }).click()
+  await page.getByRole('button', { name: 'Pridať rozmer' }).click()
+  await expect(page.getByLabel('Rozmer / prvok 1')).toBeVisible()
+  expect(await overflow(), 'scan report').toBeLessThanOrEqual(0)
 })

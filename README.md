@@ -42,6 +42,17 @@ Protokol je možné exportovať do zabezpečeného `.reproj` súboru (AES-256-GC
 8. **Časová os** – Ganttov diagram fáz od dátumu začiatku
 9. **Kontrola a schválenie** – kontrolný zoznam, schválenia, riziko skenovania, cenové varianty, dôvernosť a vodoznak
 
+### Protokol zo skenovania
+
+Druhý, samostatný dokument projektu (karta **Protokol zo skenovania**) o už vykonanom skenovaní:
+
+- **Zariadenie a kalibrácia** – skener, výrobné číslo, kalibračný list s platnosťou, presnosť, norma (VDI/VDE 2634, ISO 10360-8/-13); prevezmú sa z posledného protokolu
+- **Podmienky a priebeh** – operátor, dátum, miesto, teplota, vlhkosť, príprava povrchu, počet snímok, rozstup bodov, zarovnanie a jeho odchýlka
+- **Výsledky** – menovité a namerané rozmery, automatická odchýlka a vyhodnotenie voči tolerancii, vloženie tabuľky z Excelu/CSV, farebné mapy odchýlok
+- **Záver a odovzdanie** – výsledok s výhradami, zoznam súborov s kontrolným súčtom SHA-256, podpisy oboch strán, PDF v troch jazykoch
+
+Aplikácia upozorní na neplatnú kalibráciu, na skener menej presný než tolerancia a na výsledok „Vyhovuje“ pri rozmeroch mimo tolerancie. Protokol má vlastné podpisy a uzamknutie, dá sa preto vypĺňať aj po podpise rozsahu prác.
+
 ### Profily spoločností
 - Správa profilov realizátorov a žiadateľov
 - Upload loga (base64)
@@ -185,12 +196,13 @@ src/
 │   ├── company/        # CompanyProfileDialog
 │   ├── layout/         # AppShell, TopBar, SideNav
 │   ├── modules/        # Moduly sprievodcu
+│   ├── scan/           # Merania a súbory protokolu zo skenovania
 │   └── project/        # ProjectHeader, dialógy exportu, importu, histórie
 ├── i18n/
 │   └── locales/        # sk.json, en.json, de.json
 ├── print/              # Tlačené dokumenty: šablóna, štýly, preklady
 ├── storage/            # IndexedDB, fronta ukladania, stav uloženia
-├── pages/              # Dashboard, ProjectEditor, CompanyProfiles, Settings
+├── pages/              # Dashboard, ProjectEditor, ScanReportPage, CompanyProfiles, Settings
 ├── store/              # app, project, company, template store, defaults, normalize
 ├── theme/              # MUI téma
 ├── types/              # TypeScript typy (index.ts)
@@ -206,6 +218,7 @@ src/
 - `TimeEstimation` – 8 časových položiek (s `preparationEntry`, `reportingEntry`) + réžia/zľava
 - `Deliverables` – formáty odovzdávky (mesh, CAD, 2D `Format2D[]`, inšpekcia s 5 novými typmi)
 - `NativeCadSpec` – špecifikácia natívneho CAD prostredia (nový modul)
+- `ScanReport` – protokol zo skenovania (`Project.scanReport`)
 - `CompanyProfile` – profil spoločnosti
 
 ---

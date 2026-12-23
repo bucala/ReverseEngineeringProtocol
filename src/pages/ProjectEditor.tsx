@@ -42,6 +42,7 @@ import ExportDialog from '@/components/project/ExportDialog'
 import TemplateDialog from '@/components/project/TemplateDialog'
 import SignatureDialog from '@/components/project/SignatureDialog'
 import HistoryDialog from '@/components/project/HistoryDialog'
+import DocumentTabs from '@/components/project/DocumentTabs'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import { isLocked, isSigned } from '@/store/signatures'
 import { useSaveStatus } from '@/storage/saveQueue'
@@ -112,7 +113,7 @@ export default function ProjectEditor() {
 function Editor({ project }: { project: Project }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { updateProject, saveRevision, clearSignatures } = useProjectStore()
+  const { updateProject, saveRevision, signProject, clearSignatures } = useProjectStore()
   const { profiles } = useCompanyStore()
   const { language } = useAppStore()
   const saveStatus = useSaveStatus((s) => s.status)
@@ -218,6 +219,8 @@ function Editor({ project }: { project: Project }) {
         </Stack>
       </Stack>
 
+      <DocumentTabs projectId={project.id} current="scope" />
+
       {popupBlocked && (
         <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setPopupBlocked(false)}>
           {t('protocol.popupBlocked')}
@@ -317,7 +320,15 @@ function Editor({ project }: { project: Project }) {
 
       <HistoryDialog open={historyOpen} project={project} onClose={() => setHistoryOpen(false)} />
 
-      <SignatureDialog open={signatureOpen} project={project} onClose={() => setSignatureOpen(false)} />
+      <SignatureDialog
+        open={signatureOpen}
+        title={t('signature.title')}
+        info={t(project.advancedFeatures.compliance.lockAfterSignature ? 'signature.willLock' : 'signature.graphicOnly')}
+        doc={project}
+        defaultNames={{ realizator: project.realizator?.contactPerson ?? '', ziadatel: project.ziadatel?.contactPerson ?? '' }}
+        onSign={(signatures) => signProject(project.id, signatures)}
+        onClose={() => setSignatureOpen(false)}
+      />
 
       <ConfirmDialog
         open={unlockOpen}

@@ -9,6 +9,7 @@ import AppShell from '@/components/layout/AppShell'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const ProjectEditor = lazy(() => import('@/pages/ProjectEditor'))
+const ScanReportPage = lazy(() => import('@/pages/ScanReportPage'))
 const CompanyProfiles = lazy(() => import('@/pages/CompanyProfiles'))
 const Settings = lazy(() => import('@/pages/Settings'))
 
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/projects/new" element={<ProjectEditor />} />
               <Route path="/projects/:id" element={<ProjectEditor />} />
+              <Route path="/projects/:id/scan" element={<ScanReportPage />} />
               <Route path="/companies" element={<CompanyProfiles />} />
               <Route path="/settings" element={<Settings />} />
             </Routes>
